@@ -6,8 +6,8 @@
 # tests/test_settings.py checks that every getenv("DM_...") in the core has a row here and that profiles and porter set only rows they may.
 DM_AAUDIO_CALLBACK_MS	int	5	profile	start	audiotoolbox_aaudio.c	AAudio data callback period in ms when frames_hint is unset (5..20; 10 halves audio CPU wakeups)
 DM_AAUDIO_LOW_LATENCY	bool	1	profile	start	audiotoolbox_aaudio.c	request AAUDIO_PERFORMANCE_MODE_LOW_LATENCY (0 = power-efficient AAUDIO_PERFORMANCE_MODE_NONE)
-DM_ADAPTIVE_FPS	bool	1	profile	start	perf_android.c	the adaptive frame-rate governor (perf_android.c); 0 = off, the game runs at its own rate
 DM_ADAPT_UP_PCT	int	90	profile	?	perf_android.c	the governor steps up a rate when frames fit in this percent of the faster rate's budget (1..99)
+DM_ADAPTIVE_FPS	bool	1	profile	start	perf_android.c	the adaptive frame-rate governor (perf_android.c); 0 = off, the game runs at its own rate
 DM_ADPF_THERM_DAMP	bool	1	profile	start	perf_android.c	damp ADPF reported durations and thread scan count at warm/hot SoC temperatures without throttling FPS
 DM_ALIAS_WINDOWS	bool		debug	?	hle_svc.c	
 DM_AOC_DIR	str		porter	?	hle_fs.c hle_misc.c	the folder of the add-on content (DLC) the porter installed
@@ -39,16 +39,16 @@ DM_FS	str		debug	?	main.c
 DM_FSLOG	str		debug	?	hle_fs.c	line-buffered: runs end at the time-limit alarm or a crash, which never flush stdio
 DM_FSLOG_HASH	str		debug	?	hle_fs.c	DM_FSLOG_HASH=1: append a column with the FNV-1a 64 of the content read (to compare whether the bytes read from two resource packs match)
 DM_FULLSCREEN	str		debug,ios	?	front_mac.m	start in fullscreen
-DM_GAMEPATCH_FPS	int		app	start	loader.c	Sonic X Shadow Generations verified in-memory frame pacing patch: 30, 60 or 120 fps
 DM_GAME_ARGS_ADD	str		debug	start	main.c	more arguments after the profile's `game_args`, split at spaces: an engine's own options tried without a new port. A shipping Unreal build ignores `-dpcvars=` and `-ini:` (Final Fantasy Resonance: `r.ScreenPercentage=25` changed nothing)
 DM_GAME_ENV	str		debug	?	hle_os.c	
 DM_GAME_RENDER_HEIGHT	int		app	start	loader.c	Sonic X Shadow Generations guest render height selected in Graphics
 DM_GAME_RENDER_WIDTH	int		app	start	loader.c	Sonic X Shadow Generations guest render width selected in Graphics
-DM_GLSLC_CAPTURE	str		debug	?	hle_glslc.c	
+DM_GAMEPATCH_FPS	int		app	start	loader.c	Sonic X Shadow Generations verified in-memory frame pacing patch: 30, 60 or 120 fps
 DM_GL_ACTIVE	str		debug	?	gfx_vk_shader.c	
 DM_GL_CAPTURE	str		debug,ios	?	hle_gl.m	
 DM_GL_LOG	str		debug,ios	?	hle_gl.m	
 DM_GL_STUBS	str		debug,ios	?	hle_gl.m	
+DM_GLSLC_CAPTURE	str		debug	?	hle_glslc.c	
 DM_GPU_TURBO	str		profile	live	perf_android.c	"auto" or 1: ask the GPU for its high clocks while the game is GPU-bound; unset or 0 = no
 DM_GUEST_SPAWN_TEST	int		debug	?	hle_guestthread.c	
 DM_HLECOUNT	str		debug	start	hle_count.c	count every HLE call and write a TSV (category, name, count) at exit; the `ctl.txt` line `hlecount <file>` writes the counts so far, so two dumps around one action show the calls it made
@@ -57,14 +57,14 @@ DM_KBD	str		debug	?	hle_swkbd.c
 DM_KBD_PLAYER	str		debug,ios	?	front_mac.m	
 DM_KEYS	str		debug	?	hle_hid.c	
 DM_LAN	bool	0	profile	start	lan_android.c hle_ldn.c	local wireless play over the LAN (ldn): 1 = on
-DM_LANG	str	en-US	porter	?	hle_oe.c main.m	the system language the game sees (en-US, ja, fr, ...)
 DM_LAN_TRACE	str		debug	start	hle_ldn.c hle_socket.c	with `DM_LAN=1`: every `nn::socket` call (addresses, flags, result, errno) and every `nn::ldn` / `nn::nifm` query with its result, as `[lan]` lines
+DM_LANG	str	en-US	porter	?	hle_oe.c main.m	the system language the game sees (en-US, ja, fr, ...)
 DM_LINK_VTICK	str		debug,ios	?	nvn_mtl.m	
 DM_LOADHASH	str		debug	?	loader.c	
 DM_LONGFRAME	str		debug	?	hle_nvn.c	
+DM_MEM_CAP_GB	str		debug	?	hle_nvn.c	
 DM_MEMSTAT	str		debug,ios	?	memstat.m	
 DM_MEMSTAT_DUMP	int		debug,ios	?	memstat.m	
-DM_MEM_CAP_GB	str		debug	?	hle_nvn.c	
 DM_MENU_BUTTON	bool	1	porter	start	front_android.c	0 = no menu button on the on-screen gamepad (porter --no-menu-button)
 DM_METAL_HUD	str		debug,ios	?	front_mac.m front_ios.m main.m	Apple's HUD over the game: frame rate, frame and GPU time, memory
 DM_MOTION	bool		profile	start	front_android.c	the device's gyroscope no longer moves player 1's six-axis sensor (`dm_motion_set`, `host/hle_hid.c`; aiming by motion, as Tears of the Kingdom's bow): accelerometer-only shaking still generates the fixed side-to-side motion. On by default when the device has a gyroscope; automatic shaking still ove
@@ -105,8 +105,8 @@ DM_NVN_FB_SNAP	str		debug,ios	?	nvn_mtl.m
 DM_NVN_FLUSH_FILL	int		debug,ios	?	nvn_mtl.m	
 DM_NVN_FRAMES	int		debug	?	hle_nvn.c	
 DM_NVN_FUSE_CHECK	str		debug,ios	?	nvn_mtl.m	
-DM_NVN_GPUPROF	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_GPU_TS	str		debug,ios	?	nvn_mtl.m	
+DM_NVN_GPUPROF	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_HILITE	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_IXCLOG	int		debug,ios	?	nvn_mtl.m	
 DM_NVN_KEYDUMP	str		debug,ios	?	nvn_mtl.m	
@@ -144,12 +144,12 @@ DM_NVN_TREG_ID	int		debug,ios	?	nvn_mtl.m
 DM_NVN_TSV	str		debug	?	hle_nvn.c	
 DM_NVN_TSV_CALLS	int		debug	?	hle_nvn.c	0 = write only the @ timing rows (pulling files from a real device has a size limit, and the call-count rows take about 2/3)
 DM_NVN_UB	str		debug,ios	?	nvn_mtl.m	
-DM_NVN_UBP_CHECK	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_UB_COPY_THREAD	str		debug	?	nvn_rec.h	
 DM_NVN_UB_DEFER	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_UB_LAZY	int		debug,ios	?	nvn_mtl.m	the most updates kept across a pass end (0 = off)
 DM_NVN_UB_N	bool		debug,ios	?	nvn_mtl.m	
 DM_NVN_UB_PARTIAL	str		debug,ios	?	nvn_mtl.m	
+DM_NVN_UBP_CHECK	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_UDC_AB	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_UNWRITTEN_DC	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_VBUF_CACHE	str		debug,ios	?	nvn_mtl.m	
@@ -239,8 +239,8 @@ DM_TEST_SWKBD_HOLD_MS	int		debug	?	hle_swkbd.c
 DM_TEST_SWKBD_LAG_MS	int		debug	?	hle_swkbd.c	test: slow down "keyboard handed back → the game's thread gets the result" to verify that auto-accept does not jump the gun // front end path cleanup (dm_cursor.c): auto-accept after the name is typed on the naming page
 DM_TEST_UP_LEAK	str		debug,ios	?	nvn_mtl.m	test switch DM_TEST_UP_LEAK=1: do not retire the old block, as before the fix (for comparison, to measure the leak)
 DM_TEST_UP_LOST	int		debug,ios	?	nvn_mtl.m	
-DM_THERMAL_PACE	bool	0	profile	live	perf_android.c	1 = automatically step frame pacing down under sustained high SoC/battery temperature (0 = off)
 DM_THERM_PROF	bool	0	debug	start	front_android.c	1 = run 5 s thermal/power/per-thread/GPU-pass telemetry logger (therm_prof.tsv + log.txt) and enable DM_VK_PASS_TIMES=1 by default
+DM_THERMAL_PACE	bool	0	profile	live	perf_android.c	1 = automatically step frame pacing down under sustained high SoC/battery temperature (0 = off)
 DM_THR	str		debug	?	main.c	
 DM_THRCPU	str		debug,ios	?	memstat.m	
 DM_TIME_OFFSET	str		debug	start	hle_time.c	the user clocks run that many seconds from the device's time (a test jumps to the next day or hour without changing the device's clock); the steady clock is unchanged
@@ -264,11 +264,11 @@ DM_VK_DBG_DRAW	int		debug	start	gfx_vk_exec.c	bisection aids: skip command kinds
 DM_VK_DRIVER	str		porter	start	gfx_vk_core.c	the Vulkan driver library in the APK or an absolute path to a custom Vulkan .so driver
 DM_VK_DRIVER_GUARD	str		debug	start	front_android.c gfx_vk_core.c	crash-recovery marker path unlinked after Vulkan device creation succeeds
 DM_VK_DROP_UNUSED_DEP	bool	0	profile	start	gfx_vk_exec.c	detach unused depth/stencil attachments on lazy passes when bounded lookahead proves no draw or clear in the pass touches depth or stencil
+DM_VK_DS_STORE_NONE	bool	1	profile	start	gfx_vk_exec.c	use VK_ATTACHMENT_STORE_OP_NONE / LOAD_OP_NONE for read-only depth and untouched stencil attachments
 DM_VK_DYN_SSBO	bool	0	debug	start	gfx_vk_shader.c	dynamic storage-buffer offsets (0 = default static descriptor per SSBO offset; 1 = opt-in dynamic SSBO)
 DM_VK_DYN_UBO	bool		debug	start	gfx_vk_shader.c	no dynamic uniform-buffer offsets (descriptor reuse drops)
 DM_VK_FAST_CLEAR	bool	0	profile	start	gfx_vk_exec.c	use direct vkCmdClearColorImage / vkCmdClearDepthStencilImage for 0-draw clear-only passes without loading uncleared attachments
 DM_VK_FAST_LOAD	bool	1	profile	live	gfx_vk_exec.c	upgrade colour attachment LOAD_OP_LOAD to DONT_CARE when first draw is an opaque full-screen triangle covering the pass
-DM_VK_DS_STORE_NONE	bool	1	profile	start	gfx_vk_exec.c	use VK_ATTACHMENT_STORE_OP_NONE / LOAD_OP_NONE for read-only depth and untouched stencil attachments
 DM_VK_FDZ	bool	1	profile	live	gfx_vk_exec.c	no fragment-depth variants: draws that test a depth buffer a fragment shader wrote through `gl_FragDepth` (in the last two presents) normally get a variant of their fragment shader that writes `gl_FragDepth = gl_FragCoord.z`, the same depth tested after the shader, out of Adreno's early culling, whi
 DM_VK_FLIPY	bool		debug	live	gfx_vk_exec.c	the old clip-space y convention (pictures flip)
 DM_VK_FP16	int	1	profile	start	gfx_vk_shader.c	decorate safe fragment ALU instructions with RelaxedPrecision (FP16) on mobile GPUs (0 = full FP32, 1 = all fragment shaders, 2 = G-buffer MRT >=3 outputs only)
@@ -286,19 +286,23 @@ DM_VK_LRZ_TOUCH	bool		debug	live	gfx_vk_exec.c	drop the LRZ touches: the one-tex
 DM_VK_MAX_INFLIGHT	int		profile	start	gfx_vk_present.c	max GPU present submissions in flight before waiting on an older fence (1..8; 2 lowers queued input latency while keeping the 8-slot semaphore ring)
 DM_VK_MDI	int		debug	start	gfx_vk_exec.c	3`
 DM_VK_MDI_LOG	int		debug	start	gfx_vk_exec.c	two frames from that present: each multi-draw's count (GPU copy, CPU), its records below and past it, the dispatches, copies and clears
-DM_VK_MEMLOG	int		debug	start	gfx_vk_core.c	every s seconds a `[mem]` line: the process's memory (anonymous, file, shared, swapped), the system's (available, free, swap, pressure) and the pools (zero-copy, of it backed when first used, not used yet, copied, used). Sampling from outside stalls under memory pressure; this does not
 DM_VK_MEM_DIAG	bool		debug	start	gfx_vk_core.c	enabled storage-image features (extended formats, formatless reads/writes), each copied buffer's size, allowed memory-type mask, selected type/cache flags and compatible host-visible cached candidate (-1 if none; diagnostic only), and zero-copy failures once per stage, with the API return or errno; 
+DM_VK_MEMLOG	int		debug	start	gfx_vk_core.c	every s seconds a `[mem]` line: the process's memory (anonymous, file, shared, swapped), the system's (available, free, swap, pressure) and the pools (zero-copy, of it backed when first used, not used yet, copied, used). Sampling from outside stalls under memory pressure; this does not
 DM_VK_MIP_MAX	int		debug	start	gfx_vk_tex.c	caps every sampler's `maxLod` at that level (0: always the base level; a sampler that already stops lower keeps its own, and `minLod` is lowered to it too): tells whether a flat material is the mip choice or the texture / UVs
 DM_VK_MT_REPLAY	bool	0	profile	start	gfx_vk_dq.c	two-stage replay: the vkCmd* calls (40 of them) are copied into a 32 MB ring and a "vk record" thread makes the real calls in order; the calls that end, submit or present a command buffer (and pool resets, waits) wait for the ring to empty first; a call with a pNext the copy does not know runs direc
 DM_VK_NAN_MINMAX	str		debug	?	gfx_vk_shader.c	
 DM_VK_NARROW_BAR	bool	1	profile	start	gfx_vk_core.c	use narrower attachment-to-shader barriers between graphics passes that do not write SSBO/storage memory (0 = ALL_GRAPHICS)
 DM_VK_NARROW_OP_BARRIER	bool	0	profile	start	gfx_vk_exec.c	use vk_img_barrier_nvn instead of ALL_COMMANDS dedup on OP_BARRIER pass ends
+DM_VK_NO_ZEROCOPY	str		debug	?	gfx_vk_core.c	DM_VK_NO_ZEROCOPY (set at all): every pool copied
 DM_VK_NOCULL	str		debug	start	gfx_vk_exec.c	no face culling (test for winding bugs)
 DM_VK_NOPCACHE	str		debug	start	gfx_vk_pipeline_cache.inc	start with an empty Vulkan pipeline cache (the saved one is ignored; app-owned files cannot be deleted over adb)
 DM_VK_NOPREWARM	str		debug	start	gfx_vk_exec.c	no pipeline prewarm, and no compute pipelines made ahead at the first submission
-DM_VK_NO_ZEROCOPY	str		debug	?	gfx_vk_core.c	DM_VK_NO_ZEROCOPY (set at all): every pool copied
 DM_VK_ORDER_KEEP	int	0	profile	live	gfx_vk_exec.c	0=off, 1=keep pass across ORDER_* (0x7), 2=also keep across INVALIDATE_TEXTURE|ZCULL (0x97) when pass has no shader-memory/TF writes
 DM_VK_PACE	bool		debug	live	gfx_vk_present.c	present without desired times (`VK_GOOGLE_display_timing`): frames go out at the first vsync after they are latched, as before. On, each frame is timed at the last one's plus the game's period on the display's vsync grid; the log's `[perf] display timing` line counts resyncs (a longer frame where th
+DM_VK_PASS_SPIKE	float		debug	start	gfx_vk_core.c	a frame whose timed passes and dispatches, or whose submissions, take longer logs `GPU spike:` with its six costliest items and the time outside them. The timestamps themselves add time: Tears of the Kingdom's 18 ms frames summed to 26 ms of passes, so set it well above the normal sum
+DM_VK_PASS_SPLIT	int	0	profile	?	gfx_vk_exec.c	split a pass into command buffers every N draws; 0 = never
+DM_VK_PASS_SPLIT_DEPTH	hex		debug	?	gfx_vk_exec.c	
+DM_VK_PASS_TIMES	bool		debug	start	gfx_vk_core.c	GPU timestamps around every pass; the per-frame line lists the costliest passes. Disturbs Adreno's binning: compare runs only
 DM_VK_PASSDUMP	bool		debug	live	gfx_vk_exec.c	dump each pass's first colour target and its depth (PPM, NaN counts, depth stretched) for one frame; `=N` waits N−1 presents first. **The dump adds barriers and depth reads, which can hide bugs**
 DM_VK_PASSDUMP_CROP	str		debug	live	gfx_vk_exec.c	Copy only this bounded rectangle of the selected colour image, reducing memory and disk use for temporal numeric probes. Origin is logged; an empty value restores full images.
 DM_VK_PASSDUMP_DEPTH	bool		debug	start	gfx_vk_exec.c	with `DM_VK_PASSDUMP_SIZE`, the size-filtered passes' depth too; every depth dump also writes its raw values as float32 (`<name>.f32` beside the PPM)
@@ -310,10 +314,6 @@ DM_VK_PASSDUMP_RAW	bool		debug	start	gfx_vk_exec.c	Also write HDR colour dumps a
 DM_VK_PASSDUMP_SIZE	str		debug	start	gfx_vk_exec.c	skip the first n passes, or start at the first pass of that size (depth included); only passes of those sizes (colour only)
 DM_VK_PASSDUMP_SKIP	int		debug	start	gfx_vk_exec.c	skip the first n passes, or start at the first pass of that size (depth included); only passes of those sizes (colour only)
 DM_VK_PASSDUMP_TARGET	bool		debug	?	gfx_vk_exec.c	=n: colour target n where the pass has one
-DM_VK_PASS_SPIKE	float		debug	start	gfx_vk_core.c	a frame whose timed passes and dispatches, or whose submissions, take longer logs `GPU spike:` with its six costliest items and the time outside them. The timestamps themselves add time: Tears of the Kingdom's 18 ms frames summed to 26 ms of passes, so set it well above the normal sum
-DM_VK_PASS_SPLIT	int	0	profile	?	gfx_vk_exec.c	split a pass into command buffers every N draws; 0 = never
-DM_VK_PASS_SPLIT_DEPTH	hex		debug	?	gfx_vk_exec.c	
-DM_VK_PASS_TIMES	bool		debug	start	gfx_vk_core.c	GPU timestamps around every pass; the per-frame line lists the costliest passes. Disturbs Adreno's binning: compare runs only
 DM_VK_PERSIST_DESC	bool	1	profile	live	gfx_vk_exec.c	1 = cache eligible descriptor sets across submissions in a persistent pool ring (0 = submission-local only)
 DM_VK_PIPE_LOG	str		debug	start	gfx_vk_exec.c	one log line per pipeline built (first 600), and the polygon-state lines (cull, front face, origin, the Vulkan values; one per combination, at most 16): shaders, topology, cull/front, depth and stencil state, colour formats, blend, attribute and binding counts. Compare the lines of a wrong material 
 DM_VK_PIXEL_HISTORY	str		debug	live	gfx_vk_exec.c	Default off. For matching single-sample B10G11R11 target 0, record one pixel's colour/depth after each logical draw or clear in `pixel_history.tsv`, at most 4096 events. Includes shader keys, vertex/index buffers, vertex UBO addresses, depth/bias/scissor/viewport state and packed source words. A sin
@@ -340,8 +340,8 @@ DM_VK_SCRATCH_MB	bool		debug	?	gfx_vk_core.c
 DM_VK_SETSPLIT	bool	0	profile	?	gfx_vk_exec.c	1 = a descriptor set change may split the command buffer
 DM_VK_SHADERS	str		app	?	gfx_vk_shader.c	the shader bundle (shaders.dmsv); default: the files folder's
 DM_VK_SHOT	str		debug	start	gfx_vk_present.c	headless runs: save those presents (`DM_VK_SHOT_DIR`)
-DM_VK_SHOTS	bool		debug	live	gfx_vk_present.c	save each of the next N presented frames as `frame_<n>.ppm` in the files folder (logs "frame shots: presents a to b")
 DM_VK_SHOT_DIR	str		debug	?	gfx_vk_present.c	
+DM_VK_SHOTS	bool		debug	live	gfx_vk_present.c	save each of the next N presented frames as `frame_<n>.ppm` in the files folder (logs "frame shots: presents a to b")
 DM_VK_SKIP_OPS	str		debug	start	gfx_vk_exec.c	bisection aids: skip command kinds; 1 no draw calls, 2 no vertex buffers, 4 no descriptor sets
 DM_VK_SLOT0_FILL	bool		debug	?	gfx_vk_exec.c	
 DM_VK_SPV_ALT	bool		debug	?	gfx_vk_exec.c	pipelines made while `ALT` is on use `<dir>/<key>.spv` in place of the bundle's code where the file exists (same bindings), so two compilations of a shader compare in one run (e.g. the translator's GLSL through `glslc`, or a patched module)
@@ -368,7 +368,6 @@ DM_VK_VATTR_LOG	hex		debug	start	gfx_vk_exec.c	once, the vertex inputs that shad
 DM_VK_VBOUND	hex		debug	live	gfx_vk_exec.c	a direct draw whose last vertex reads past its vertex stream's bound size reads on into the pool, as before (default: the stream is bound as a copy padded with zeros, as Maxwell reads zeros there; Super Mario Odyssey's agl full-screen passes draw 9 vertices from a 36-byte stream)
 DM_VK_WATCH	str		debug	live	gfx_vk_exec.c	log the next n uses of images at that pool offset (attachment, sampled, copy) with present and pass numbers: who writes what a pass reads
 DM_VK_WINDOW_GAME_RATE	bool	0	profile	live	gfx_vk_present.c	1 = the display rate vote follows the game's rate
-DM_VK_XFB	bool		debug	?	gfx_vk_exec.c	
 DM_VK_X_BC_CPU	bool		debug	start	gfx_vk_core.c	BC textures decoded on the CPU into uncompressed images (`gfx_vk_tex.c` `bc_decode`), as on a driver without `textureCompressionBC`. With `DM_VK_X_FENCES=1` the Y700 stands in for those phones; Wonder's level 1: about 1 more dropped frame in 300, ~100 MiB more memory
 DM_VK_X_COLOR	bool		debug	?	gfx_vk_exec.c	
 DM_VK_X_CUTANY	bool	0	profile	live	gfx_vk_exec.c	1 = command buffers may be cut before any pass (not only passes with a new depth image)
@@ -393,6 +392,7 @@ DM_VK_X_RDKEEP	hex		debug	live	gfx_vk_exec.c	runs of rasterizer-discard draws (v
 DM_VK_X_SETVERIFY	bool		debug	?	gfx_vk_exec.c	
 DM_VK_X_SKIPFS	hex		debug	live	gfx_vk_exec.c	Skip draws with one of up to 16 fragment shader keys for pass/shader bisection. Diagnostic only: this deliberately removes rendering. `=0` clears the list.
 DM_VK_X_SKIPVS	hex		debug	live	gfx_vk_exec.c	leave out the draws whose vertex shader key (hex, as the traces print it; up to 8) is listed: bisect which shaders an artifact needs, a group at a time (it found XC3's slivers from 40 candidates in 4 rounds)
+DM_VK_XFB	bool		debug	?	gfx_vk_exec.c	
 DM_VK_ZC_CHUNK_MB	int	0	profile	start	gfx_vk_core.c	override zero-copy pool chunk size in MiB (16..256; default 64 on <=4.5 GiB RAM, 128 on <=6.5 GiB, 256 otherwise)
 DM_VK_ZEROCOPY_LAZY	int		debug	start	gfx_vk_core.c	which zero-copy pools get their buffer only when the GPU first uses them (vk_pool_of, pool_back: a slab's slot or a kept buffer as at creation; until then the game's own cached, swappable pages): `0` none; `1` also the chunks of pools over 256 MB (`ZC_CHUNK`; Pokopia on the Thor, 4.96 GB of pools of
 DM_VK_ZEROCOPY_MAX_MB	int	0	profile	?	gfx_vk_core.c	pools above this many MB are not mapped zero-copy; 0 = no limit
