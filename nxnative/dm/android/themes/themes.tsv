@@ -1,0 +1,4 @@
+# Which theme the on-screen gamepad wears in each game (README.md beside this file): <base game's title ID> <TAB> <pack folder> <TAB> <the game, for the reader>.
+# porter packs that one pack into the game's APK; a game with no row gets the ergo pack (the plain ergonomic layout).
+01005EA01C0FC000	sxsg	Sonic X Shadow Generations
+01005EA01C0FC001	sxsg	Sonic Generations (Program 1)

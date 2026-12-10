@@ -1,0 +1,13 @@
+# Android port profile; packaged from the inspected v0 (1.00) game dump
+status	experimental
+package	org.nx2a.t01005ea01c0fc000
+orientation	landscape
+# Tuned defaults (cool thermal profile + low CPU/GPU overhead + async replay overlap)
+env	DM_NVN_ASYNC=1
+env	DM_VK_SETSPLIT=1
+env	DM_VK_CB_DRAWS=0
+env	DM_VK_FDZ=0
+env	DM_VK_BC_DRAW=2
+env	DM_NVN_CPU_TEX2D_FIRST_USE=1
+env	DM_MOTION=0
+env	DM_SHAKE_G=0

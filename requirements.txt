@@ -1,0 +1,8 @@
+# python -m pip install -r requirements.txt   (Python 3.11 or later)
+lz4
+capstone
+pillow
+fonttools
+pyyaml
+backports.zstd; python_version < "3.14"
+pycryptodome   # NSZ / XCZ dumps (porter.dumps: AES-CTR, with zstd)

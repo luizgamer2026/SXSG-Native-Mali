@@ -1,0 +1,21 @@
+# Sonic X Shadow Generations
+title_id	01005EA01C0FC000
+program_id	01005EA01C0FC000
+name	Sonic X Shadow Generations
+ipa	SonicXShadowGenerations.ipa
+app_category	public.app-category.action-games
+pad_layout	full
+modules	main subsdk0 sdk
+shader_groups	/shader/=shader
+shader_note	Sonic X Shadow Generations shaders
+tex_cpu_uncached	on
+small_vpool_sparse	on
+order_keep	on
+romfs_marker	raw/NeedleShader.pac
+mem_reserve	0x600000000
+mem_alias	0x500000000
+mem_stack	0x10000000
+app_pool	0xcd500000
+build	v0	1.00	main=29245e5bfa9bc355b168da16e9346b2a	subsdk0=2f9e7f4ec017bb00e214af7c2fd70f4b	sdk=311deab1f062b504f3d646a49ddcd4e8
+package	v0
+shader_versions	v0
