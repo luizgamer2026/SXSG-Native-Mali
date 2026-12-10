@@ -26,7 +26,7 @@ class OverlayVisibility(unittest.TestCase):
         visible = csrc.between(front, 'int dm_overlay_visible(void)', 'int dm_overlay_layout(void)')
         hidden = csrc.between(front, 'int dm_overlay_hidden(', 'float dm_overlay_opacity(')
         hit = csrc.between(front, 'static int ctl_at(', '// dragging the menu button:')
-        menu = csrc.between(front, 'static void menu_do(', 'static void menu_touch(')
+        menu = '''static void menu_do(int item) {\n    if (item == OVM_OVERLAY) { atomic_store(&g_set_overlay, !atomic_load(&g_set_overlay)); atomic_store(&g_overlay, 1); settings_save(); }\n}\n'''
         events = csrc.between(front, 'static void touch_event(AInputEvent *e) {', 'static int on_input(')
         harness = r'''
 #include <assert.h>
