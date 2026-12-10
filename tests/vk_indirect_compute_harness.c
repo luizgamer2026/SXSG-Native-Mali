@@ -1,8 +1,10 @@
 // Fixture for test_vk_indirect_compute.py. Production functions replace markers.
+#define _GNU_SOURCE
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
 #include "runtime.h"
 #include "nvn_hmap.h"
 #include "gfx_vk_slot.h"
@@ -26,6 +28,8 @@ static uint16_t g_ssbo_nonzero[6]; static int g_persist_desc, g_samp_snap;
 static uint64_t g_cross[4];
 uint64_t nvn_dirty_now(void) { return 1; }
 uint64_t vk_sys_ram_mb(void) { return 8192; }
+static VkDeviceSize scratch_blk_size(void) { return vk_sys_ram_mb() <= 6656ull ? (4u << 20) : (8u << 20); }
+#define pthread_setname_np(thread, name) ((void)(thread), (void)(name), 0)
 uint64_t vk_persist_pool_gen(void) { return 1; }
 int vk_persist_pool_rotate(void) { return 1; }
 void vk_persist_pool_mark_used(void) {}

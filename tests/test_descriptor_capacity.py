@@ -45,6 +45,8 @@ class DescriptorCapacity(unittest.TestCase):
 #include <string.h>
 #include "nxnative/dm/gfx/nvn/nvn_obj.h"
 #define VKLOG(...) ((void)0)
+typedef struct vkimg { uint64_t wseq; } vkimg_t;
+static void persist_sync(void) {}
 ''' + between(header, 'enum { RK_SUPPORT', '_Static_assert(sizeof(dmsv_bind)') + r'''
 static struct { uint64_t tex[6][256], img[6][32], samp[6][32], tex_sseq[6][256]; } S;
 static uint64_t g_tex_sseq, g_num_um, g_num_im;
@@ -99,7 +101,7 @@ static void collect(dmsv_bind *bindings, int nbind, uint32_t want_count, VkDescr
 ''' + declarations + r'''
     (void)bi; (void)bv;
     memset(ii, 0xa5, sizeof ii); images = ii; image_capacity = sizeof ii / sizeof *ii; view_mode = 0;
-    int st = 0, dynslots = 0;
+    int st = 0, dynslots = 0, persist_ok = 1;
     for (int i = 0; i < nbind && nw < 96; i++) {
         const dmsv_bind *b = bindings + i;
         VkWriteDescriptorSet *wr = &w[nw]; memset(wr, 0, sizeof *wr); wr->descriptorCount = 1;

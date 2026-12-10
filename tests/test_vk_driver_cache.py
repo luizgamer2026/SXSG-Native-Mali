@@ -50,7 +50,7 @@ static uint64_t vk_sys_ram_mb(void) { return 8192; }
 static VkBuffer vk_drv0_const_buffer(void) { abort(); }
 static int vk_pdrv_get(const void *p, size_t n, uint64_t h, VkBuffer *b, VkDeviceSize *o) { (void)p; (void)n; (void)h; (void)b; (void)o; return 0; }
 enum { DRVC = 1024 };
-''' + cache + '\n' + scratch_type + '\n' + scratch_size + r'''
+''' + cache + '\n' + scratch_type + '\n' + scratch_size + '\nstatic VkDeviceSize scratch_blk_size(void) { return 8u << 20; }\n' + r'''
 /* Only the slot fields vk_scratch uses; mapped bytes are owned by mocked Vulkan. */
 typedef struct { scratch_blk *blk; int nblk, capblk; } vksub_t;
 static vksub_t slot;
