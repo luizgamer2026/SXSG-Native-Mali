@@ -1038,6 +1038,7 @@ static _Atomic uint64_t g_touch_btn;   // the overlay buttons held, cleared by t
 static int64_t mono_ns(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (int64_t)ts.tv_sec * 1000000000 + ts.tv_nsec; }
 // A system input device can report itself as an active controller (issues #22, #210). The saved choice must still work, and the menu must stay reachable.
 int dm_overlay_visible(void) {
+    /* 2 keeps the game touch region available when the HUD is hidden, even without a menu button. */
     return atomic_load(&g_set_overlay) && atomic_load(&g_overlay) ? 1 : 2;
 }
 int dm_overlay_layout(void) {   // the phone's layout in a window at least OV_PHONE_ASPECT wide for its height (overlay_layout.h)
