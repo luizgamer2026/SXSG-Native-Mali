@@ -27,6 +27,7 @@ class PipelineCache(unittest.TestCase):
 #include <unistd.h>
 #include <vulkan/vulkan_core.h>
 static struct { VkDevice dev; VkPhysicalDevice pd; VkPhysicalDeviceProperties props; VkPipelineCache pcache; } V;
+static int dm_program_index(void) { return 0; }
 static unsigned char payload[64];
 static size_t loaded;
 static int reject, creates, incomplete, fail_rename, fail_sync, reject_empty, reds, syncs, renames, queries;

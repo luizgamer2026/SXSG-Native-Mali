@@ -141,7 +141,9 @@ COMPLETION
 #include <unistd.h>
 static struct { VkDevice dev; VkPhysicalDeviceMemoryProperties mem; VkPhysicalDeviceProperties props; int has_xfb; } V;
 typedef struct { VkBuffer buf; VkDeviceMemory mem; uint8_t *shadow; int noncoherent; uint64_t lo, hi; } vkpool_t;
-static int failure, buffers, memories, mapped, creates, allocs, types[8];\nstatic _Atomic int g_zc_broken;\nstatic int vk_is_mali(void) { return 0; }
+static int failure, buffers, memories, mapped, creates, allocs, types[8];
+static _Atomic int g_zc_broken;
+static int vk_is_mali(void) { return 0; }
 static uint32_t allowed=3;
 static VkResult failure_result=VK_ERROR_OUT_OF_DEVICE_MEMORY;
 static uint8_t storage[128];

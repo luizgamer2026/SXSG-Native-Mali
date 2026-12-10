@@ -34,6 +34,7 @@ static VkResult create_rp(VkDevice d, const VkRenderPassCreateInfo2 *ci, const V
     (void)d; (void)a; nmade = ci->attachmentCount; memcpy(made, ci->pAttachments, sizeof *made * nmade); *rp = (VkRenderPass)(uintptr_t)(0x100 + nmade); return VK_SUCCESS; }
 static PFN_vkCreateRenderPass2 vkCreateRenderPass2 = create_rp;
 RPKEY
+FBKEY
 static nvn_hmap g_rps = {.klen = sizeof(rpkey)}; static pthread_mutex_t g_rp_mu = PTHREAD_MUTEX_INITIALIZER;
 CUTS
 static int wanted(const char *name, uint32_t vendor, const char *env, int ncol, int view, uint32_t samples, uint32_t layers) {
@@ -71,13 +72,14 @@ class Slot0Fill(unittest.TestCase):
             self.skipTest('NDK Vulkan headers are required')
         src = csrc.unit(EXEC)
         rpkey = next(line for line in src.splitlines() if '} rpkey;' in line)
+        fbkey = next(line for line in src.splitlines() if '} fbkey;' in line)
         def cut(start, end_marker):
             a = src.index(start); return src[a:src.index(end_marker, a)]
         cuts = ('static int fmt_has_depth' + cut('static int fmt_has_depth', 'static VkRenderPass rp_compat(')[len('static int fmt_has_depth'):]
                 + cut('static int slot0_fill_on(', 'static int slot0_scratch('))
         with tempfile.TemporaryDirectory(prefix='nx2a-slot0-') as tmp:
             c, exe = Path(tmp) / 'check.c', Path(tmp) / 'check'
-            c.write_text(HARNESS.replace('RPKEY', rpkey).replace('CUTS', cuts), encoding='utf-8')
+            c.write_text(HARNESS.replace('RPKEY', rpkey).replace('FBKEY', fbkey).replace('CUTS', cuts), encoding='utf-8')
             subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-Wno-missing-field-initializers', '-pthread',
                             '-I', str(EXEC.parents[1] / 'gfx/nvn'), '-idirafter', str(headers), str(c), '-o', str(exe)], check=True)
             for mode in range(5):

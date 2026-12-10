@@ -47,7 +47,13 @@ static void capture_red(const char *fmt, ...) {
         code += between(header, 'typedef struct vkimg vkimg_t;', 'vkimg_t *vk_tex(')
         code += between(header, 'typedef struct __attribute__((packed)) { uint8_t kind, desc, dim, flags;', '_Static_assert(sizeof(dmsv_bind)')
         code += r'''
-static struct { VkDevice dev; VkPhysicalDevice pd; } V;
+static struct { VkDevice dev; VkPhysicalDevice pd; int has_img_fmt_list; } V;
+#define DM_GAME_PROGRAM_ID 0x01005EA01C0FC000ull
+typedef struct { uint64_t gtex, vdrop, prel, dnow, fence, samp_seq; } stage_snap_t;
+static stage_snap_t g_tex_snap; static int g_tex_snap_on;
+static int vk_is_mali(void) { return 0; }
+static int vk_is_xclipse(void) { return 0; }
+static int bc_half_eligible(const tex_t *t, const vkfmt_t *f) { (void)t; (void)f; return 0; }
 static uint64_t g_wseq, g_tex_gen=1, g_set_epoch=1, g_x_logfs;
 static int g_var_now, g_tracing;
 static struct { struct { uint64_t key; } *sh[2]; } S;

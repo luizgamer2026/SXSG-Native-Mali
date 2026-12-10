@@ -71,6 +71,7 @@ int main(void) {
         helpers = csrc.between(src, '// DM_VK_MEM_DIAG', '\nuint32_t vk_mem_type')
         start = src.index('typedef struct { const uint64_t *r; int n; } zcin_t;')   # zc_next_in, zc_fill, zc_place, zc_anon_fill, zc_unplace, pool_zero_copy
         function = src[start:src.index('\n}\n', src.index('static int pool_zero_copy(')) + 3]
+        ahb_pick = csrc.between(src, 'static int ahb_pick_fd(', '\nstatic int pool_cached_on(')
         harness = r'''
 #define _GNU_SOURCE
 #define VK_NO_PROTOTYPES
@@ -102,6 +103,7 @@ typedef struct { uint32_t width, height, layers, format; uint64_t usage; uint32_
 #define POOL_USAGE VK_BUFFER_USAGE_STORAGE_BUFFER_BIT
 typedef struct { VkBuffer buf; VkDeviceMemory mem; AHardwareBuffer *ahb; int zero_copy; uint64_t boff; void *slab; uint32_t slot; uint64_t left; } vkpool_t;
 static struct { VkDevice dev; } V;
+static _Atomic int g_zc_broken;
 static int failure, released, closed, destroyed, freed, messages, swaps, anon, moved, allocs, quiet_rc, quiets, fixed_prot = PROT_READ | PROT_WRITE;
 typedef struct slab_t { int fd; uint8_t *map; VkBuffer buf; uint64_t slot_bytes; } slab_t;   // no slab and no kept buffer here: a hardware buffer of its own
 typedef struct { AHardwareBuffer *ahb; VkBuffer buf; VkDeviceMemory mem; } zcfree_t;
@@ -252,7 +254,7 @@ int main(void) {
     assert(strstr(last,"mean total 14.00 ms, invalidate 6.40 ms (45.7%, 1.60 MiB), 5 submissions"));
     return 0;
 }
-'''.replace('HELPERS', helpers).replace('FUNCTION', function)
+'''.replace('HELPERS', helpers).replace('FUNCTION', ahb_pick + function)
         with tempfile.TemporaryDirectory(prefix='nx2a-memdiag-test-') as tmp:
             c, exe = Path(tmp) / 'check.c', Path(tmp) / 'check'
             c.write_text(harness)
