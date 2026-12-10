@@ -46,16 +46,7 @@ int dm_overlay_custom(int l, int c, float *x, float *y, float *s) {
     (void)l; (void)c; (void)x; (void)y; *s = 1; return 0;
 }
 static void settings_save(void) { saves++; }
-static void dm_haptics_android_set(int on) { (void)on; }
 static void dm_haptics_android_tap(void) {}
-static int dm_opmode(void) { return 0; }
-static void dm_set_opmode(int mode) { (void)mode; }
-static int pad_labels(void) { return 0; }
-static void menu_tab(int tab) { (void)tab; }
-static void ed_open(void) {}
-static void sp_open(void) {}
-static void save_export(void) {}
-static void menu_audio(void) {}
 static void menu_close(void) {}
 static void dm_overlay_redraw(void) {}
 ''' + visible + hidden + hit + menu + r'''
