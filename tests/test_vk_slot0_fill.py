@@ -96,8 +96,8 @@ class Slot0Fill(unittest.TestCase):
             a = src.index(start); return src[a:src.index(end_marker, a)]
         self.assertIn('im == &g_s0_image ||', body('static void lin_back(void)', '\n}\n'))
         self.assertIn('P_att[c->index].im == &g_s0_image', body('static void clear_color(', 'VkClearAttachment a ='))
-        count = next(line for line in src.splitlines() if 'cs[i] = im2 ? im2->samples : 0' in line)
-        self.assertIn('if (ca[i].imageView && P_att[i].im != &g_s0_image)', count)
+        count = next(line for line in src.splitlines() if 'cs[i] = im2->samples;' in line)
+        self.assertIn('ca[i].imageView && P_att[i].im && P_att[i].im != &g_s0_image', count)
 
 
 if __name__ == '__main__':
