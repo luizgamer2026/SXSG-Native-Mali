@@ -114,6 +114,7 @@ static void reset(int target, unsigned w, unsigned h, unsigned layers, unsigned 
 }
 static void rejected(int arr) {
     /* img_new marks square six-layer arrays cube-compatible; clear it to exercise the rejection path. */
+    /* This keeps the test about invalid image creation flags, not img_new's valid default. */
     image.cflags &= ~VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;
     int calls=view_calls; VkImageView v=vk_tex_view(&texture,has_subview?&subview:NULL,3,arr,0,NULL);
     if(v) fprintf(stderr,"cube rejection returned non-null type=%d layers=%u flags=%u\n",last_view.viewType,last_view.subresourceRange.layerCount,image.cflags);
