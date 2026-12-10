@@ -36,7 +36,7 @@ class ReadbackRanges(unittest.TestCase):
 ENUMS
 enum { GW_SUB=64 };
 typedef struct { struct { uint64_t lo,hi; } gw[64]; int ngw,readback_ranges; } vksub_t;
-static vksub_t g_slot[2]; static int g_cur=-1;
+static vksub_t g_slot[2]; static int g_cur=-1; static int g_vk_readback_ranges;
 typedef struct { int kind,desc; } binding;
 typedef struct { int nbind; binding b[2]; } vkshader_t;
 CONTROLS

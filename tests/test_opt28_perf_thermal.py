@@ -99,6 +99,7 @@ static int shown_late(void);
 static void gpu_turbo(void) {}
 static void hint_init(int64_t p) { if (!g_hint_target) g_hint_target = p; }
 static void hint_threads_scan(int32_t self) { (void)self; }
+#define gettid getpid /* host-only thread-id stand-in */
 #define LOG(...) do { if (0) printf(__VA_ARGS__); } while (0)
 ''' + csrc.PACING_INCLUDE + body + r'''
 static void step_temps(int soc, int bat, int64_t p) {
