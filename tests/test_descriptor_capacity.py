@@ -21,6 +21,7 @@ def between(text, start, end):
 
 @unittest.skipUnless(host_cc.posix(), 'a POSIX host C compiler is required')
 class DescriptorCapacity(unittest.TestCase):
+    # Mirrors the current stage_set memo bookkeeping while exercising capacity guards.
     @classmethod
     def setUpClass(cls):
         source = csrc.unit((ROOT / 'nxnative/dm/android/gfx_vk_exec.c'))
