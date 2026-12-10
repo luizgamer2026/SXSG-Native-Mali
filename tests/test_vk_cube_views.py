@@ -49,7 +49,7 @@ static void capture_red(const char *fmt, ...) {
         code += between(header, 'typedef struct __attribute__((packed)) { uint8_t kind, desc, dim, flags;', '_Static_assert(sizeof(dmsv_bind)')
         code += r'''
 static struct { VkDevice dev; VkPhysicalDevice pd; int has_img_fmt_list; } V;
-static uint64_t g_pkg_rel_gen = 1, g_tex_frame = 1; static int g_persist_desc;
+static uint64_t g_pkg_rel_gen = 1, g_tex_frame = 1, g_view_drop_gen = 1; static int g_persist_desc;
 static uint64_t nvn_dirty_now(void) { return 1; }
 #define DM_GAME_PROGRAM_ID 0x01005EA01C0FC000ull
 typedef struct { uint64_t gtex, vdrop, prel, dnow, fence, samp_seq; } stage_snap_t;
