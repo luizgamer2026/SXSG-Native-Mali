@@ -42,6 +42,7 @@ class TestOpt28ThermalADPF(unittest.TestCase):
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#define gettid getpid /* host harness: a stable thread-id stand-in */
 
 typedef struct APerformanceHintManager APerformanceHintManager;
 typedef struct APerformanceHintSession APerformanceHintSession;
