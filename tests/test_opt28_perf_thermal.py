@@ -1,5 +1,6 @@
 """Regression tests for opt28/opt29 cross-device thermals, UV/CS-safe FP16 relaxation, and SXSG startup defaults."""
 import ctypes
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -7,6 +8,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+if os.name == 'nt':
+    raise unittest.SkipTest('the performance regression harnesses require POSIX setenv/gettid semantics')
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import csrc  # noqa: E402
