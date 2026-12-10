@@ -19,7 +19,7 @@ def production_header():
     params = next(line.split('//')[0] for line in obj.splitlines() if '} samp_par;' in line)
     core = (DM / 'android/gfx_vk_core.c').read_text(encoding='utf-8')
     assignment = re.search(r'V\.max_aniso\s*=.*?;', core).group()
-    return '#define DM_GAME_PROGRAM_ID 0x01005EA01C0FC000ull\n#define NVN_WRAP_MODE_REPEAT 0x1\n#define NVN_WRAP_MODE_MIRRORED_REPEAT 0x6\n' + params + '\nstatic void init_limits(void) { ' + assignment + ' }\n' + source[begin:end]
+    return '#define DM_GAME_PROGRAM_ID 0ull\n#define NVN_WRAP_MODE_REPEAT 0x1\n#define NVN_WRAP_MODE_MIRRORED_REPEAT 0x6\n' + params + '\nstatic void init_limits(void) { ' + assignment + ' }\n' + source[begin:end]
 
 
 @unittest.skipUnless(shutil.which('cc'), 'host C compiler required')
