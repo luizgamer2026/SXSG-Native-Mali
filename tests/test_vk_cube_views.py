@@ -18,6 +18,7 @@ def between(text, start, end):
 
 @unittest.skipUnless(shutil.which('cc'), 'host C compiler required')
 class CubeViews(unittest.TestCase):
+    # Exercise the current tex_desc_for metadata outputs in the isolated harness.
     def test_production_views_and_descriptor_fallback(self):
         tex = (ROOT/'nxnative/dm/android/gfx_vk_tex.c').read_text(encoding='utf-8')
         exe = csrc.unit((ROOT/'nxnative/dm/android/gfx_vk_exec.c'))
