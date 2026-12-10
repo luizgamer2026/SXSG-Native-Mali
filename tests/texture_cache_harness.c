@@ -5,6 +5,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdatomic.h>
 #define VKLOG(...) ((void)0)
 #define VKRED_ONCE(...) ((void)0)
 typedef int pthread_mutex_t;
@@ -20,7 +21,9 @@ typedef struct vkimg {
     struct vkimg *bc_draw; // No compressed-format stand-in in this family fixture.
     unsigned family_formats,family_closed;
     int format,content;
+    uint64_t gpu_bytes; uint8_t is_shadow_btnimg; uint32_t btnimg_gen;
 } vkimg_t;
+static _Atomic uint32_t g_pad_btnimg_gen = 1;
 static unsigned written,uploads,created,dropped;
 static unsigned char retired[4096];
 static uint64_t g_tex_frame;
@@ -36,6 +39,7 @@ static void vk_defer_free_image_sub(void *img,void *sub) {(void)sub;vk_defer_fre
 static int vk_sub_open(void) {return 1;}
 static int vk_upload_cmd(void) {return 1;}
 static void vk_tex_prepare(int cb,vkimg_t *im) {(void)cb;im->content=0;}
+static void btnimg_refresh_upload(vkimg_t *im,const vkfmt_t *f) {(void)im;(void)f;}
 static int lin_copy(vkimg_t *im,const tex_t *t,const vkfmt_t *f) {(void)im;(void)t;(void)f;return 0;}
 static int packaged_tex(const tex_t *t) {return t->has_pkg_data || t->has_layout || (written&(1u<<(t->serial-1)));}
 int nvn_ft_written(const tex_t *t) {(void)t;return 0;}
