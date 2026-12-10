@@ -1,3 +1,29 @@
+# Compiler diagnostics for host-side C harnesses: retain the exact compiler output in unittest failures.
+import os
+import subprocess as _subprocess
+from pathlib import Path as _Path
+
+_original_run = _subprocess.run
+
+def _run_with_compiler_output(*args, **kwargs):
+    command = args[0] if args else kwargs.get("args")
+    if isinstance(command, (list, tuple)) and command:
+        exe = _Path(str(command[0])).name.lower()
+        if exe in {"cc", "gcc", "clang", "clang-18", "clang-19"}:
+            check = kwargs.pop("check", False)
+            kwargs.setdefault("capture_output", True)
+            kwargs.setdefault("text", True)
+            result = _original_run(*args, **kwargs)
+            if check and result.returncode:
+                raise AssertionError(
+                    "Host C compilation failed:\n"
+                    + (result.stdout or "")
+                    + (result.stderr or "")
+                )
+            return result
+    return _original_run(*args, **kwargs)
+
+_subprocess.run = _run_with_compiler_output
 """What the host C compiler can build, for the tests that compile C harnesses (not a test module).
 
 The Windows release runner's `cc` is MinGW gcc: it has no <sys/mman.h>, no setenv and no

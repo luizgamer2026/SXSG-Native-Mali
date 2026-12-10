@@ -1,3 +1,4 @@
+import host_cc  # noqa: F401 - installs compiler diagnostics for native test harnesses
 """Donor sampler-limit cases against nx2android's actual creation code."""
 from pathlib import Path
 import re

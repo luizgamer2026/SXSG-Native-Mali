@@ -1,3 +1,4 @@
+import host_cc  # noqa: F401 - installs compiler diagnostics for native test harnesses
 """Decode known blocks and compare independent Pillow BC decoders, without game data."""
 import ctypes as C
 import os
