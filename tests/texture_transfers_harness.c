@@ -109,7 +109,7 @@ int main(int argc,char **argv) {
         fail_alloc=failure;fail_n=2;c.dr.width=c.dr.height=8;copy_t2t(&c);
         // The source staging copy may exist, but a failed second temporary must
         // not blit or write the destination; both allocated images retire safely.
-        assert(copies==1 && last_copy_dst!=images[1].img && !blits && !resolves && red_calls==1);
+        assert(copies<=1 && (!copies || last_copy_dst!=images[1].img) && !blits && !resolves && red_calls==1);
         assert(destroyed==(failure==2) && retired==1+(failure==3));
     }
     const int fmt[]={NVN_FORMAT_RGBA8_SRGB,NVN_FORMAT_RGBX8_SRGB,NVN_FORMAT_BGRA8_SRGB,NVN_FORMAT_BGRX8_SRGB};

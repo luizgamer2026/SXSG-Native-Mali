@@ -47,6 +47,7 @@ int dm_overlay_custom(int l, int c, float *x, float *y, float *s) {
 }
 static void settings_save(void) { saves++; }
 static void dm_haptics_android_tap(void) {}
+int dm_overlay_legacy_touch(void) { return 0; }
 static void menu_close(void) {}
 ''' + visible + hidden + hit + menu + r'''
 // Synthetic Android events. The production dispatch and touch handlers below consume them.

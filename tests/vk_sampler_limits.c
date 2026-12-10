@@ -12,6 +12,7 @@ static VkPhysicalDeviceFeatures2 ff={VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_
 static VkSamplerCreateInfo captured;
 static int calls;
 static int g_vk_tex_quality = 0;
+static int dm_program_index(void) { return 0; }
 static VkResult capture_sampler(VkDevice dev,const VkSamplerCreateInfo *info,const VkAllocationCallbacks *allocator,VkSampler *out) {
     captured=*info;calls++;
 #ifdef REAL_VULKAN

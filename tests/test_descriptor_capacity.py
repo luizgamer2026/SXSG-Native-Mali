@@ -46,14 +46,14 @@ class DescriptorCapacity(unittest.TestCase):
 #include "nxnative/dm/gfx/nvn/nvn_obj.h"
 #define VKLOG(...) ((void)0)
 typedef struct vkimg { uint64_t wseq; } vkimg_t;
-static void persist_sync(void) {}
 ''' + between(header, 'enum { RK_SUPPORT', '_Static_assert(sizeof(dmsv_bind)') + r'''
 static struct { uint64_t tex[6][256], img[6][32], samp[6][32], tex_sseq[6][256], samp_sseq[6][128]; } S;
 static uint64_t g_tex_sseq, g_num_um, g_num_im;
 enum { MEMO_REFS=96, REF_TEX_SLOT=1, REF_SAMP_SLOT=2, REF_IMG_SLOT=3 };
 static uint8_t mrkind[MEMO_REFS]; static uint16_t mrslot[MEMO_REFS];
 static uint64_t mrval[MEMO_REFS], mrsseq[MEMO_REFS]; static vkimg_t *mimgs[MEMO_REFS];
-static uint64_t img_w0_mask;
+static uint64_t img_w0_mask, img_stor_mask;
+static int persist_ok, has_pkg, nrefs, nimgs, pk; static vkimg_t *im;
 // GCC: the harness keeps the address of stage_set's scratch array to check the writes into it, and reads it only while that call runs
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC diagnostic ignored "-Wdangling-pointer"
@@ -105,8 +105,8 @@ static void collect(dmsv_bind *bindings, int nbind, uint32_t want_count, VkDescr
 ''' + declarations + r'''
     (void)bi; (void)bv;
     memset(ii, 0xa5, sizeof ii); images = ii; image_capacity = sizeof ii / sizeof *ii; view_mode = 0;
-    int st = 0, dynslots = 0, persist_ok = 1, has_pkg = 0, nrefs = 0, nimgs = 0;
-    vkimg_t *im = NULL; int pk = 1;
+    int st = 0, dynslots = 0;
+    persist_ok = 1; has_pkg = 0; nrefs = 0; nimgs = 0; pk = 1; im = NULL; img_w0_mask = img_stor_mask = 0;
     for (int i = 0; i < nbind && nw < 96; i++) {
         const dmsv_bind *b = bindings + i;
         VkWriteDescriptorSet *wr = &w[nw]; memset(wr, 0, sizeof *wr); wr->descriptorCount = 1;
@@ -144,6 +144,7 @@ static void run(int kind, int desc, unsigned count, unsigned before, int refuse,
     assert(rejected == refuse);
 }
 static void collect_tbuf(dmsv_bind *bindings, int nbind, uint32_t want_count) {
+    persist_ok = 1; has_pkg = 0; nrefs = 0; nimgs = 0; pk = 1; im = NULL; img_w0_mask = img_stor_mask = 0;
 ''' + declarations + r'''
     (void)bi;
     memset(bv, 0xa5, sizeof bv); views = bv; view_capacity = sizeof bv / sizeof *bv; view_mode = 1;

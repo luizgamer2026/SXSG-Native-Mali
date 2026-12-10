@@ -116,13 +116,13 @@ static void rejected(int arr) {
     if(v) fprintf(stderr,"cube rejection returned non-null type=%d layers=%u flags=%u\n",last_view.viewType,last_view.subresourceRange.layerCount,image.cflags);
     assert(!v); assert(view_calls==calls);
     dmsv_bind b={.dim=3,.flags=arr}; VkDescriptorImageInfo ii;
-    assert(tex_desc_for(1,&b,1,&ii,0)==0);
+    assert(tex_desc_for(1,&b,1,&ii,0,NULL,NULL)==0);
     assert(ii.imageView==dummy && dummy_dim==3 && dummy_arr==arr && !dummy_ms && !dummy_storage && !dummy_int);
     assert(ii.sampler==(VkSampler)(uintptr_t)99 && ii.imageLayout==VK_IMAGE_LAYOUT_GENERAL);
     assert(dummy_calls==1 && view_calls==calls);
     // Rejection never caches the incompatible real view (or a dummy as real).
     tex_desc_for(1,&b,1,&ii,0); assert(dummy_calls==2 && lookup_calls==2 && view_calls==calls);
-    tex_desc_for(1,&b,1,&ii,1); assert(ii.imageView==dummy && dummy_storage==1 && dummy_dim==3 && dummy_arr==arr);
+    tex_desc_for(1,&b,1,&ii,1,NULL,NULL); assert(ii.imageView==dummy && dummy_storage==1 && dummy_dim==3 && dummy_arr==arr);
 }
 static void accepted(int arr, unsigned base, unsigned count) {
     dmsv_bind b={.dim=3,.flags=arr}; VkDescriptorImageInfo ii;
