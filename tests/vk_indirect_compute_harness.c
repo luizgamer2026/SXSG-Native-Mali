@@ -29,7 +29,8 @@ static uint64_t g_cross[4];
 uint64_t nvn_dirty_now(void) { return 1; }
 uint64_t vk_sys_ram_mb(void) { return 8192; }
 static VkDeviceSize scratch_blk_size(void) { return vk_sys_ram_mb() <= 6656ull ? (4u << 20) : (8u << 20); }
-#define pthread_setname_np(thread, name) ((void)(thread), (void)(name), 0)
+#define pthread_setname_np(thread, name) do { (void)(thread); (void)(name); } while (0)
+#define memo_bucket memo_bucket_for
 uint64_t vk_persist_pool_gen(void) { return 1; }
 int vk_persist_pool_rotate(void) { return 1; }
 void vk_persist_pool_mark_used(void) {}

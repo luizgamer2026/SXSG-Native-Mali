@@ -48,7 +48,6 @@ int dm_overlay_custom(int l, int c, float *x, float *y, float *s) {
 static void settings_save(void) { saves++; }
 static void dm_haptics_android_tap(void) {}
 static void menu_close(void) {}
-static void dm_overlay_redraw(void) {}
 ''' + visible + hidden + hit + menu + r'''
 // Synthetic Android events. The production dispatch and touch handlers below consume them.
 enum { AINPUT_SOURCE_TOUCHSCREEN = 1, AINPUT_SOURCE_GAMEPAD = 2, AINPUT_SOURCE_JOYSTICK = 4, AINPUT_SOURCE_KEYBOARD = 8 };

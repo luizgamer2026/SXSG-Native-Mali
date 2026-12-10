@@ -42,7 +42,7 @@ static vkimg_t *vk_tex(const tex_t *t) { return &images[same_image || t==&src?0:
 static void vk_end_pass(void) {}
 static void vk_watch(const vkimg_t *im,const char *why) {(void)im;(void)why;}
 static VkCommandBuffer vk_cmd(void) {return (VkCommandBuffer)(uintptr_t)1;}
-static int dsc_init(void) { return 0; }
+static int dsc_init(void) { return 1; }
 static void vk_barrier_transfer_before(VkCommandBuffer cb) { (void)cb; }
 static void vk_barrier_transfer_after(VkCommandBuffer cb) { (void)cb; }
 static void vk_tex_prepare(VkCommandBuffer cb,vkimg_t *im) {(void)cb;(void)im;}

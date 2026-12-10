@@ -11,6 +11,7 @@ static struct {VkDevice dev; VkPhysicalDeviceProperties props; float max_aniso; 
 static VkPhysicalDeviceFeatures2 ff={VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
 static VkSamplerCreateInfo captured;
 static int calls;
+static int g_vk_tex_quality = 0;
 static VkResult capture_sampler(VkDevice dev,const VkSamplerCreateInfo *info,const VkAllocationCallbacks *allocator,VkSampler *out) {
     captured=*info;calls++;
 #ifdef REAL_VULKAN

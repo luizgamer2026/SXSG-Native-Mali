@@ -48,6 +48,8 @@ static void capture_red(const char *fmt, ...) {
         code += between(header, 'typedef struct __attribute__((packed)) { uint8_t kind, desc, dim, flags;', '_Static_assert(sizeof(dmsv_bind)')
         code += r'''
 static struct { VkDevice dev; VkPhysicalDevice pd; int has_img_fmt_list; } V;
+static uint64_t g_pkg_rel_gen = 1, g_tex_frame = 1; static int g_persist_desc;
+static uint64_t nvn_dirty_now(void) { return 1; }
 #define DM_GAME_PROGRAM_ID 0x01005EA01C0FC000ull
 typedef struct { uint64_t gtex, vdrop, prel, dnow, fence, samp_seq; } stage_snap_t;
 static stage_snap_t g_tex_snap; static int g_tex_snap_on;
@@ -83,8 +85,8 @@ static vkimg_t *vk_tex_by_id(int tid, const view_t **v, const tex_t **t) {
     (void)tid; ++lookup_calls; *t=&texture; *v=has_subview?&subview:NULL; return &image;
 }
 static uint64_t mtl_last_fence(void) { return 4; }
-static VkSampler samp_for(int st, const dmsv_bind *b, uint64_t h, int n) {
-    (void)st; (void)b; (void)h; (void)n; return (VkSampler)(uintptr_t)99;
+static VkSampler samp_for(int st, const dmsv_bind *b, uint64_t h, int n, int u) {
+    (void)st; (void)b; (void)h; (void)n; (void)u; return (VkSampler)(uintptr_t)99;
 }
 static VkImageView vk_dummy_view(int dim, int arr, int ms, int storage, int is_int) {
     ++dummy_calls; dummy_dim=dim; dummy_arr=arr; dummy_ms=ms; dummy_storage=storage; dummy_int=is_int;

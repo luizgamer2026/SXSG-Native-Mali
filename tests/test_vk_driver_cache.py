@@ -46,7 +46,6 @@ static uint64_t g_set_epoch = 1;
 static int g_x_nodrvc, g_persist_desc, g_pset_safe = 1;
 static uint64_t g_pset_gen, g_ssbo_gen[6]; static uint16_t g_ssbo_nonzero[6];
 static struct { uint64_t epoch, pset_gen, ssbo_gen; uint32_t binst; VkBuffer b; VkDeviceSize o; int is_const; } g_drv0_fast[3];
-static uint64_t vk_sys_ram_mb(void) { return 8192; }
 static VkBuffer vk_drv0_const_buffer(void) { abort(); }
 static int vk_pdrv_get(const void *p, size_t n, uint64_t h, VkBuffer *b, VkDeviceSize *o) { (void)p; (void)n; (void)h; (void)b; (void)o; return 0; }
 enum { DRVC = 1024 };

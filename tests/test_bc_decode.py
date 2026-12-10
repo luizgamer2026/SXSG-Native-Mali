@@ -27,7 +27,7 @@ class BCDecode(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         lib = Path(cls.tmp.name) / 'bc.so'
         source = (ROOT / 'nxnative/dm/android/gfx_vk_tex.c').read_text()
-        adapter = csrc.between(source, 'static void bc_decode(', 'static pthread_mutex_t g_fmt_mu')
+        adapter = csrc.between(source, 'static void bc_decode(', 'static int bc_cpu_half_on(')
         wrapper = Path(cls.tmp.name) / 'adapter.c'
         wrapper.write_text('#include <stdint.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include "nvn_bc.h"\nuint64_t vk_sys_ram_mb(void) { return 8192; }\nint vk_is_mali(void) { return 0; }\n'
                            'typedef struct {unsigned dec, dbpp;} vkfmt_t;\n'

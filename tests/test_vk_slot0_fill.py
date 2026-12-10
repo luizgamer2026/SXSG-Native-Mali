@@ -35,6 +35,7 @@ static VkResult create_rp(VkDevice d, const VkRenderPassCreateInfo2 *ci, const V
 static PFN_vkCreateRenderPass2 vkCreateRenderPass2 = create_rp;
 RPKEY
 FBKEY
+static uint64_t driver_hash(const void *data, size_t n) { (void)data; (void)n; return 1; }
 static nvn_hmap g_rps = {.klen = sizeof(rpkey)}; static pthread_mutex_t g_rp_mu = PTHREAD_MUTEX_INITIALIZER;
 CUTS
 static int wanted(const char *name, uint32_t vendor, const char *env, int ncol, int view, uint32_t samples, uint32_t layers) {
@@ -80,7 +81,7 @@ class Slot0Fill(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='nx2a-slot0-') as tmp:
             c, exe = Path(tmp) / 'check.c', Path(tmp) / 'check'
             c.write_text(HARNESS.replace('RPKEY', rpkey).replace('FBKEY', fbkey).replace('CUTS', cuts), encoding='utf-8')
-            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-Wno-missing-field-initializers', '-pthread',
+            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-Wno-unused-variable', '-Wno-missing-field-initializers', '-pthread',
                             '-I', str(EXEC.parents[1] / 'gfx/nvn'), '-idirafter', str(headers), str(c), '-o', str(exe)], check=True)
             for mode in range(5):
                 with self.subTest(mode=mode):
