@@ -136,6 +136,7 @@ COMPLETION
 #include <vulkan/vulkan_core.h>
 #include <assert.h>
 #include <stdint.h>
+#include <stdatomic.h>
 #include <stdlib.h>
 #include <unistd.h>
 static struct { VkDevice dev; VkPhysicalDeviceMemoryProperties mem; VkPhysicalDeviceProperties props; int has_xfb; } V;
@@ -194,6 +195,7 @@ POOL_CACHED_ON
 USAGE
 ALLOCATE
 CACHE
+/* AUTO_ALLOC */
 static void create(vkpool_t *p, uint64_t size) {
 SELECT
 }
