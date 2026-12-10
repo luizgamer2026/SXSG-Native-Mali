@@ -683,7 +683,7 @@ static int set_memo_get(int st, vkshader_t *s, uint32_t *dofs, int *bk_out, int 
 // indirect_c0 (compute only): a fresh segment for this dispatch's GPU-written counts; never put mutable bytes in drv_shared's content cache.
 static VkDescriptorSet stage_set(int st, vkshader_t *s, uint32_t *dofs, VkDescriptorBufferInfo *indirect_c0) {
     // Check before descriptor memo hits: storage/unknown descriptors can write beyond tracked transfer ranges.
-    if (__builtin_expect(g_vk_readback_ranges != 0, 0)) for (int i = 0; i < s->nbind; i++) {
+    if (__builtin_expect(vk_readback_ranges(), 0)) for (int i = 0; i < s->nbind; i++) {
         int d = s->b[i].desc;
         int k = s->b[i].kind;
         if (k == RK_SBUF || k == RK_SBUF_UBO || k == RK_IMG || k == RK_IMG_UBO || k == RK_IMG_TBUF) { vk_readback_unknown(); break; }
