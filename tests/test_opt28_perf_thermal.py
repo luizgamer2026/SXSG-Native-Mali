@@ -1041,6 +1041,8 @@ int main(void) {
 
 class TestOpt35QualityPreset(unittest.TestCase):
     def test_dm_game_quality_patch_roundtrip_and_guards(self):
+        if not sys.platform.startswith('linux'):
+            self.skipTest('the guest executable-page patch harness is Linux-specific')
         cc = shutil.which('cc') or shutil.which('clang')
         if not cc:
             self.skipTest('a C compiler is required')
