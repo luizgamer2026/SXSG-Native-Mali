@@ -29,8 +29,7 @@ class PipelineCache(unittest.TestCase):
 static struct { VkDevice dev; VkPhysicalDevice pd; VkPhysicalDeviceProperties props; VkPipelineCache pcache; } V;
 static int dm_program_index(void) { return 0; }
 #ifdef __APPLE__
-static int test_thread_setname_np(pthread_t thread, const char *name) { (void)thread; return pthread_setname_np(name); }
-#define pthread_setname_np(thread, name) test_thread_setname_np((thread), (name))
+#define pthread_setname_np(thread, name) ((void)(thread), (void)(name), 0)
 #endif
 static unsigned char payload[64];
 static size_t loaded;
