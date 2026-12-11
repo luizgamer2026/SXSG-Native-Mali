@@ -19,6 +19,9 @@ HARNESS = r'''
 #include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
+#ifdef _WIN32
+#define setenv(name, value, overwrite) _putenv_s((name), (value))
+#endif
 static long MHZ; static unsigned long long RAM; static int MALI;
 static long sxsg_cpu_max_mhz(void) { return MHZ; }
 static unsigned long long sxsg_sys_ram_mb(void) { return RAM; }

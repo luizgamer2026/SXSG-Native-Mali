@@ -27,6 +27,10 @@ class PipelineCache(unittest.TestCase):
 #include <unistd.h>
 #include <vulkan/vulkan_core.h>
 static struct { VkDevice dev; VkPhysicalDevice pd; VkPhysicalDeviceProperties props; VkPipelineCache pcache; } V;
+static int dm_program_index(void) { return 0; }
+#ifdef __APPLE__
+#define pthread_setname_np(thread, name) ((void)(thread), (void)(name), 0)
+#endif
 static unsigned char payload[64];
 static size_t loaded;
 static int reject, creates, incomplete, fail_rename, fail_sync, reject_empty, reds, syncs, renames, queries;
@@ -57,6 +61,8 @@ static int sync_test(int fd) { syncs++; return fail_sync ? -1 : fsync(fd); }
 #define LOG(format, ...) do { assert(strstr(format,"[RED] [vk] could not create an empty pipeline cache")); reds++; } while (0)
 #define VKCHK(x) assert((x)==VK_SUCCESS)
 #include "gfx_vk_pipeline_cache.inc"
+/* Host fixture: the Android guest-thread priority hook is intentionally inert. */
+void dm_perf_guest_thread(void) {}
 static void disk(const void *data,size_t n) { FILE *f=fopen(g_pcache_path,"wb"); assert(f); assert(fwrite(data,1,n,f)==n); assert(!fclose(f)); }
 static void *save_thread(void *unused) { (void)unused; vk_pipeline_cache_save(); return NULL; }
 int main(int argc,char **argv) {

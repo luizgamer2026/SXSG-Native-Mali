@@ -1,3 +1,4 @@
+import host_cc  # noqa: F401 - installs compiler diagnostics for native test harnesses
 """Cutting core C sources for the test harnesses (not a test module): one place for how a function or a region is found, and one error that says which
 source changed. A harness compiles the cut with its own stubs, so a new symbol in a cut function needs a stub in that harness: the Tests workflow
 (.github/workflows/tests.yml) compiles every harness on each push and pull request, before a merge.

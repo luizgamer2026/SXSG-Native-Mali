@@ -1,5 +1,6 @@
 """Regression tests for opt28/opt29 cross-device thermals, UV/CS-safe FP16 relaxation, and SXSG startup defaults."""
 import ctypes
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -7,6 +8,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+if os.name == 'nt':
+    raise unittest.SkipTest('the performance regression harnesses require POSIX setenv/gettid semantics')
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import csrc  # noqa: E402
@@ -38,6 +42,8 @@ class TestOpt28ThermalADPF(unittest.TestCase):
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#define gettid getpid /* host-only thread-id stand-in */
+#define gettid getpid /* host harness: a stable thread-id stand-in */
 
 typedef struct APerformanceHintManager APerformanceHintManager;
 typedef struct APerformanceHintSession APerformanceHintSession;
@@ -94,6 +100,7 @@ static int shown_late(void);
 static void gpu_turbo(void) {}
 static void hint_init(int64_t p) { if (!g_hint_target) g_hint_target = p; }
 static void hint_threads_scan(int32_t self) { (void)self; }
+#define gettid getpid /* host-only thread-id stand-in */
 #define LOG(...) do { if (0) printf(__VA_ARGS__); } while (0)
 ''' + csrc.PACING_INCLUDE + body + r'''
 static void step_temps(int soc, int bat, int64_t p) {
@@ -432,6 +439,7 @@ class TestOpt30OlderPhonesAndBarriers(unittest.TestCase):
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#define gettid getpid /* host-only thread-id stand-in */
 
 typedef struct APerformanceHintManager APerformanceHintManager;
 typedef struct APerformanceHintSession APerformanceHintSession;
@@ -1033,6 +1041,8 @@ int main(void) {
 
 class TestOpt35QualityPreset(unittest.TestCase):
     def test_dm_game_quality_patch_roundtrip_and_guards(self):
+        if not sys.platform.startswith('linux'):
+            self.skipTest('the guest executable-page patch harness is Linux-specific')
         cc = shutil.which('cc') or shutil.which('clang')
         if not cc:
             self.skipTest('a C compiler is required')
@@ -2104,6 +2114,8 @@ class TestOpt48DeepThermalAudit(unittest.TestCase):
 
 class TestOpt49ThermalAudit(unittest.TestCase):
     def test_opt49_source_invariants_and_c_behavior(self):
+        if not sys.platform.startswith('linux'):
+            self.skipTest('sched_setaffinity and cpu_set_t are Linux-only APIs')
         thr_src = (ROOT / 'nxnative/dm/host/hle_thread.c').read_text(encoding='utf-8')
         perf_src = PERF_SRC.read_text(encoding='utf-8')
         front_src = FRONT_SRC.read_text(encoding='utf-8')
@@ -2189,6 +2201,7 @@ class TestOpt49ThermalAudit(unittest.TestCase):
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#define gettid getpid /* host-only thread-id stand-in */
 
 #define LOG(...) do {} while (0)
 static int mock_aff_calls, mock_aff_fail_left, mock_cpu_mhz[8] = {3532,3532,3532,3532,3532,3532,4320,4320};
@@ -3719,6 +3732,7 @@ assert not bad, f'protected FP32 Earth distance/Fresnel IDs got RelaxedPrecision
 #include <string.h>
 #include <strings.h>
 #include <unistd.h>
+#define gettid getpid /* host-only thread-id stand-in */
 {helpers}
 {open_fn}
 static uint32_t get32(const uint8_t *p) {{ return rd32(p); }}

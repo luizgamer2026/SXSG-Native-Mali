@@ -13,6 +13,7 @@ import unittest
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host_cc import posix  # noqa: E402
 import csrc  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +34,13 @@ def production():
                        if not any(x in line for x in ('VK_USE_PLATFORM_ANDROID_KHR',
                            '#include <android/', '#include "dm.h"')))
     header = header.replace('<vulkan/vulkan.h>', '<vulkan/vulkan_core.h>')
+    # The extracted replay uses setpriority; provide the POSIX declaration on hosts
+    # and a harmless test-only stub on Windows, where MinGW lacks sys/resource.h.
+    priority_compat = ('#ifndef _WIN32\n#include <sys/resource.h>\n#else\n'
+                       '#define PRIO_PROCESS 0\n'
+                       'static inline int setpriority(int which, int who, int prio) '
+                       '{ (void)which; (void)who; (void)prio; return 0; }\n#endif\n')
+    header = priority_compat + header
     for name in ('vkCreateAndroidSurfaceKHR', 'vkGetAndroidHardwareBufferPropertiesANDROID'):
         header = header.replace('X(' + name + ')', '')
     state = replay[replay.index('static struct {'):replay.index('} S;') + 4]
@@ -61,7 +69,7 @@ def production():
     return header, state, slots, functions + ubd + infl + end_pass, driver, lifecycle, wrapper, usage
 
 
-@unittest.skipUnless(shutil.which('cc'), 'a host C compiler is required')
+@unittest.skipUnless(shutil.which('cc') and posix(), 'a POSIX host C compiler is required')
 class IndirectCompute(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -89,7 +97,8 @@ class IndirectCompute(unittest.TestCase):
         for dynamic in (0, 1):
             for narrow in (0, 1):
                 with self.subTest(dynamic=dynamic, narrow=narrow):
-                    subprocess.run([str(self.exe), case, str(dynamic), str(narrow)], check=True, timeout=15)
+                    result = subprocess.run([str(self.exe), case, str(dynamic), str(narrow)], capture_output=True, text=True, timeout=15)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_memo_diagnostic_detects_replacement_and_recent_return(self):
         self.run_case('memo_evictions')

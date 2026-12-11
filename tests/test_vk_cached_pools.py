@@ -127,19 +127,23 @@ COMPLETION
             start = src.index(name)
             return src[start:src.index('\n}\n', start)+3]
         usage = csrc.between(src, 'static const VkBufferUsageFlags POOL_USAGE0', 'static VkResult pool_copied_alloc(')
-        start = src.index('        const char *e = getenv("DM_VK_POOL_CACHED")')
-        select = src[start:src.index('\n    }\n    pthread_rwlock_wrlock(&g_pool_mu);', start)]
+        cached_on = function('static int pool_cached_on(void)')
+        select = 'VkResult r = pool_copied_alloc_auto(p, size); assert(r == VK_SUCCESS);'
+        auto_alloc = function('static VkResult pool_copied_alloc_auto(')
         harness = r'''
 #define _GNU_SOURCE
 #define VK_NO_PROTOTYPES
 #include <vulkan/vulkan_core.h>
 #include <assert.h>
 #include <stdint.h>
+#include <stdatomic.h>
 #include <stdlib.h>
 #include <unistd.h>
 static struct { VkDevice dev; VkPhysicalDeviceMemoryProperties mem; VkPhysicalDeviceProperties props; int has_xfb; } V;
 typedef struct { VkBuffer buf; VkDeviceMemory mem; uint8_t *shadow; int noncoherent; uint64_t lo, hi; } vkpool_t;
 static int failure, buffers, memories, mapped, creates, allocs, types[8];
+static _Atomic int g_zc_broken;
+static int vk_is_mali(void) { return 0; }
 static uint32_t allowed=3;
 static VkResult failure_result=VK_ERROR_OUT_OF_DEVICE_MEMORY;
 static uint8_t storage[128];
@@ -189,9 +193,11 @@ static VkResult cache(VkDevice dev, uint32_t n, const VkMappedMemoryRange *r) {
 static PFN_vkFlushMappedMemoryRanges vkFlushMappedMemoryRanges=cache;
 static PFN_vkInvalidateMappedMemoryRanges vkInvalidateMappedMemoryRanges=cache;
 MEM_TYPE
+POOL_CACHED_ON
 USAGE
 ALLOCATE
 CACHE
+/* AUTO_ALLOC */
 static void create(vkpool_t *p, uint64_t size) {
 SELECT
 }
@@ -232,7 +238,7 @@ int main(int argc, char **argv) {
     unsetenv("DM_VK_POOL_CACHED"); p=(vkpool_t){0}; create(&p,65);
     assert(types[0]==0 && creates==1 && !p.noncoherent); drop(&p);
 }
-'''.replace('MEM_TYPE', function('uint32_t vk_mem_type(')).replace('USAGE', usage).replace('ALLOCATE', function('static VkResult pool_copied_alloc(')).replace('\nCACHE\n', '\n' + function('static void pool_cache_sync(') + '\n').replace('SELECT', select)
+'''.replace('MEM_TYPE', function('uint32_t vk_mem_type(')).replace('POOL_CACHED_ON', cached_on).replace('USAGE', usage).replace('ALLOCATE', function('static VkResult pool_copied_alloc(')).replace('\nCACHE\n', '\n' + function('static void pool_cache_sync(') + '\n').replace('SELECT', select).replace('/* AUTO_ALLOC */', auto_alloc)
         with tempfile.TemporaryDirectory(prefix='nx2a-cached-pool-') as tmp:
             c, exe = Path(tmp)/'check.c', Path(tmp)/'check'
             c.write_text(harness)

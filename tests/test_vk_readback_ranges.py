@@ -18,7 +18,7 @@ class ReadbackRanges(unittest.TestCase):
         exec_src = csrc.unit((dm/'gfx_vk_exec.c'))
         header = (dm/'gfx_vk.h').read_text(encoding='utf-8')
         enums = '\n'.join(line for line in header.splitlines() if line.startswith(('enum { RK_SUPPORT', 'enum { RD_UBO')))
-        controls = '\n'.join(line for line in core.splitlines() if line.startswith(('int vk_readback_ranges(', 'void vk_readback_unknown(')))
+        controls = '\n'.join(line for line in core.splitlines() if line.lstrip().startswith(('int vk_readback_ranges(', 'void vk_readback_unknown(')))
         start = core.index('static void sub_gpu_wrote(uint64_t a, uint64_t n) {')
         ranges = csrc.function(core, 'static void sub_gpu_wrote(uint64_t a, uint64_t n) {')
         start = exec_src.index('static VkDescriptorSet stage_set(')
@@ -36,7 +36,8 @@ class ReadbackRanges(unittest.TestCase):
 ENUMS
 enum { GW_SUB=64 };
 typedef struct { struct { uint64_t lo,hi; } gw[64]; int ngw,readback_ranges; } vksub_t;
-static vksub_t g_slot[2]; static int g_cur=-1;
+static vksub_t g_slot[2]; static int g_cur=-1; static int g_vk_readback_ranges;
+static void persist_sync(void) {}
 typedef struct { int kind,desc; } binding;
 typedef struct { int nbind; binding b[2]; } vkshader_t;
 CONTROLS

@@ -180,6 +180,8 @@ void vk_barrier_present(VkCommandBuffer cb, int use_cas);
 void vk_barrier_dirty(void);
 void vk_img_barrier_lrz(VkCommandBuffer cb, int write);
 extern int g_vk_nubd, g_vk_readback_ranges;
+int vk_readback_ranges(void);
+void vk_readback_unknown(void);
 void vk_tex_prepare(VkCommandBuffer cb, vkimg_t *im);   // first use: transition from UNDEFINED to GENERAL (and upload a packaged texture)
 void vk_tex_pad_layout_changed(void);                 // bump generation so cached button prompt atlases re-upload live
 const uint8_t *vk_btnimg_copy_b2t(vkimg_t *im, const uint8_t *src, size_t row_stride, uint32_t w, uint32_t h,

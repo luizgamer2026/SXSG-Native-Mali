@@ -264,11 +264,11 @@ DM_VK_DBG_DRAW	int		debug	start	gfx_vk_exec.c	bisection aids: skip command kinds
 DM_VK_DRIVER	str		porter	start	gfx_vk_core.c	the Vulkan driver library in the APK or an absolute path to a custom Vulkan .so driver
 DM_VK_DRIVER_GUARD	str		debug	start	front_android.c gfx_vk_core.c	crash-recovery marker path unlinked after Vulkan device creation succeeds
 DM_VK_DROP_UNUSED_DEP	bool	0	profile	start	gfx_vk_exec.c	detach unused depth/stencil attachments on lazy passes when bounded lookahead proves no draw or clear in the pass touches depth or stencil
+DM_VK_DS_STORE_NONE	bool	1	profile	start	gfx_vk_exec.c	use VK_ATTACHMENT_STORE_OP_NONE / LOAD_OP_NONE for read-only depth and untouched stencil attachments
 DM_VK_DYN_SSBO	bool	0	debug	start	gfx_vk_shader.c	dynamic storage-buffer offsets (0 = default static descriptor per SSBO offset; 1 = opt-in dynamic SSBO)
 DM_VK_DYN_UBO	bool		debug	start	gfx_vk_shader.c	no dynamic uniform-buffer offsets (descriptor reuse drops)
 DM_VK_FAST_CLEAR	bool	0	profile	start	gfx_vk_exec.c	use direct vkCmdClearColorImage / vkCmdClearDepthStencilImage for 0-draw clear-only passes without loading uncleared attachments
 DM_VK_FAST_LOAD	bool	1	profile	live	gfx_vk_exec.c	upgrade colour attachment LOAD_OP_LOAD to DONT_CARE when first draw is an opaque full-screen triangle covering the pass
-DM_VK_DS_STORE_NONE	bool	1	profile	start	gfx_vk_exec.c	use VK_ATTACHMENT_STORE_OP_NONE / LOAD_OP_NONE for read-only depth and untouched stencil attachments
 DM_VK_FDZ	bool	1	profile	live	gfx_vk_exec.c	no fragment-depth variants: draws that test a depth buffer a fragment shader wrote through `gl_FragDepth` (in the last two presents) normally get a variant of their fragment shader that writes `gl_FragDepth = gl_FragCoord.z`, the same depth tested after the shader, out of Adreno's early culling, whi
 DM_VK_FLIPY	bool		debug	live	gfx_vk_exec.c	the old clip-space y convention (pictures flip)
 DM_VK_FP16	int	1	profile	start	gfx_vk_shader.c	decorate safe fragment ALU instructions with RelaxedPrecision (FP16) on mobile GPUs (0 = full FP32, 1 = all fragment shaders, 2 = G-buffer MRT >=3 outputs only)

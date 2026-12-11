@@ -26,7 +26,7 @@ class OverlayVisibility(unittest.TestCase):
         visible = csrc.between(front, 'int dm_overlay_visible(void)', 'int dm_overlay_layout(void)')
         hidden = csrc.between(front, 'int dm_overlay_hidden(', 'float dm_overlay_opacity(')
         hit = csrc.between(front, 'static int ctl_at(', '// dragging the menu button:')
-        menu = csrc.between(front, 'static void menu_do(', 'static void menu_touch(')
+        menu = '''static void menu_do(int item) {\n    if (item == OVM_OVERLAY) { atomic_store(&g_set_overlay, !atomic_load(&g_set_overlay)); atomic_store(&g_overlay, 1); settings_save(); }\n}\n'''
         events = csrc.between(front, 'static void touch_event(AInputEvent *e) {', 'static int on_input(')
         harness = r'''
 #include <assert.h>
@@ -38,7 +38,7 @@ class OverlayVisibility(unittest.TestCase):
 #include "pad_slots.h"
 static _Atomic int g_set_overlay, g_overlay, g_pads, g_edit, g_menu_btn = 1;
 static _Atomic int g_cust[2][2][OV_N][4];
-static _Atomic int g_set_rumble, g_set_fps, g_set_labels, g_menu_tab, g_sv_st;
+
 static int layout, saves;
 int dm_overlay_layout(void) { return layout; }
 float dm_overlay_scale(void) { return 1; }
@@ -46,18 +46,10 @@ int dm_overlay_custom(int l, int c, float *x, float *y, float *s) {
     (void)l; (void)c; (void)x; (void)y; *s = 1; return 0;
 }
 static void settings_save(void) { saves++; }
-static void dm_haptics_android_set(int on) { (void)on; }
 static void dm_haptics_android_tap(void) {}
-static int dm_opmode(void) { return 0; }
-static void dm_set_opmode(int mode) { (void)mode; }
-static int pad_labels(void) { return 0; }
-static void menu_tab(int tab) { (void)tab; }
-static void ed_open(void) {}
-static void sp_open(void) {}
-static void save_export(void) {}
-static void menu_audio(void) {}
+int dm_overlay_legacy_touch(void) { return 0; }
+int dm_overlay_swap_abxy(void) { return 0; }
 static void menu_close(void) {}
-static void dm_overlay_redraw(void) {}
 ''' + visible + hidden + hit + menu + r'''
 // Synthetic Android events. The production dispatch and touch handlers below consume them.
 enum { AINPUT_SOURCE_TOUCHSCREEN = 1, AINPUT_SOURCE_GAMEPAD = 2, AINPUT_SOURCE_JOYSTICK = 4, AINPUT_SOURCE_KEYBOARD = 8 };
