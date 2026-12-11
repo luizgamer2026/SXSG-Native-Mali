@@ -13,6 +13,7 @@ import unittest
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host_cc import posix  # noqa: E402
 import csrc  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,7 +69,7 @@ def production():
     return header, state, slots, functions + ubd + infl + end_pass, driver, lifecycle, wrapper, usage
 
 
-@unittest.skipUnless(shutil.which('cc'), 'a host C compiler is required')
+@unittest.skipUnless(shutil.which('cc') and posix(), 'a POSIX host C compiler is required')
 class IndirectCompute(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
