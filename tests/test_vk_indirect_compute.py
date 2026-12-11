@@ -33,6 +33,13 @@ def production():
                        if not any(x in line for x in ('VK_USE_PLATFORM_ANDROID_KHR',
                            '#include <android/', '#include "dm.h"')))
     header = header.replace('<vulkan/vulkan.h>', '<vulkan/vulkan_core.h>')
+    # The extracted replay uses setpriority; provide the POSIX declaration on hosts
+    # and a harmless test-only stub on Windows, where MinGW lacks sys/resource.h.
+    priority_compat = ('#ifndef _WIN32\\n#include <sys/resource.h>\\n#else\\n'
+                       '#define PRIO_PROCESS 0\\n'
+                       'static inline int setpriority(int which, int who, int prio) '
+                       '{ (void)which; (void)who; (void)prio; return 0; }\\n#endif\\n')
+    header = priority_compat + header
     for name in ('vkCreateAndroidSurfaceKHR', 'vkGetAndroidHardwareBufferPropertiesANDROID'):
         header = header.replace('X(' + name + ')', '')
     state = replay[replay.index('static struct {'):replay.index('} S;') + 4]
