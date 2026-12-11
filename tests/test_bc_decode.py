@@ -1,4 +1,4 @@
-import host_cc  # noqa: F401 - installs compiler diagnostics for native test harnesses
+from host_cc import posix  # noqa: F401
 """Decode known blocks and compare independent Pillow BC decoders, without game data."""
 import ctypes as C
 import os
@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TEX = ROOT / 'nxnative/dm/gfx/tex'
 
 
-@unittest.skipUnless(shutil.which('cc'), 'a host C compiler is required')
+@unittest.skipUnless(shutil.which('cc') and posix(), 'a POSIX host C compiler is required')
 class BCDecode(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
