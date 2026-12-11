@@ -276,7 +276,7 @@ static void memo_eviction_diagnostic(void) {
     memset(g_set_memo_stats,0,sizeof g_set_memo_stats);
     g_prof_on=1; memo_diag_set(1);
     for(int i=0;i<MEMO_WAYS+1;i++) {
-        shaders[i].key=(uint64_t)i*64; shaders[i].dsl=(VkDescriptorSetLayout)1;
+        shaders[i].key=(uint64_t)i*128; shaders[i].dsl=(VkDescriptorSetLayout)1;
         assert(memo_bucket(&shaders[i])==0);
         cached_stage(0,&shaders[i],offsets);
     }
