@@ -89,7 +89,8 @@ class IndirectCompute(unittest.TestCase):
         for dynamic in (0, 1):
             for narrow in (0, 1):
                 with self.subTest(dynamic=dynamic, narrow=narrow):
-                    subprocess.run([str(self.exe), case, str(dynamic), str(narrow)], check=True, timeout=15)
+                    result = subprocess.run([str(self.exe), case, str(dynamic), str(narrow)], capture_output=True, text=True, timeout=15)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_memo_diagnostic_detects_replacement_and_recent_return(self):
         self.run_case('memo_evictions')

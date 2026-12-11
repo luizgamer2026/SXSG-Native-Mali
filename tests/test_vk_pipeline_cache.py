@@ -28,6 +28,10 @@ class PipelineCache(unittest.TestCase):
 #include <vulkan/vulkan_core.h>
 static struct { VkDevice dev; VkPhysicalDevice pd; VkPhysicalDeviceProperties props; VkPipelineCache pcache; } V;
 static int dm_program_index(void) { return 0; }
+#ifdef __APPLE__
+static int test_thread_setname_np(pthread_t thread, const char *name) { (void)thread; return pthread_setname_np(name); }
+#define pthread_setname_np(thread, name) test_thread_setname_np((thread), (name))
+#endif
 static unsigned char payload[64];
 static size_t loaded;
 static int reject, creates, incomplete, fail_rename, fail_sync, reject_empty, reds, syncs, renames, queries;

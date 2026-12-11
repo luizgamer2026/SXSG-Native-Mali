@@ -71,7 +71,7 @@ class SetupLauncherTest(unittest.TestCase):
             make_sxsg_modpatch.generate_sxmp([("main", nso, mods_dir)], sxmp_path)
             rebuilt, aux = make_sxsg_modpatch.apply_sxmp(sxmp_path.read_bytes(), nso, "main")
             self.assertEqual(hashlib.sha256(rebuilt).digest(), hashlib.sha256(patched).digest())
-            self.assertEqual(aux["main.fixups.tsv"], b"# .fixups.tsv\n")
+            self.assertEqual(aux["main.fixups.tsv"].replace(b"\r\n", b"\n"), b"# .fixups.tsv\n")
 
     def test_mkapk_setup_launcher_manifest(self) -> None:
         with tempfile.TemporaryDirectory() as td:

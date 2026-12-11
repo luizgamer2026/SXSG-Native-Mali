@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/resource.h>
 #include "runtime.h"
 #include "nvn_hmap.h"
 #include "gfx_vk_slot.h"
