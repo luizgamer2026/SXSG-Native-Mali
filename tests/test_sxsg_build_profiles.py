@@ -49,7 +49,7 @@ class SxsgBuildProfileTests(unittest.TestCase):
 
     def test_110_is_not_mistaken_for_a_complete_packaged_profile(self):
         game_tsv = (ROOT / "nxnative/dm/games/01005EA01C0FC000/game.tsv").read_text(encoding="utf-8")
-        rows = [line.split("\\t") for line in game_tsv.splitlines() if line and not line.startswith("#")]
+        rows = [line.split("\t") for line in game_tsv.splitlines() if line and not line.startswith("#")]
         package_versions = [row[1] for row in rows if row[0] == "package"]
         shader_versions = [row[1] for row in rows if row[0] == "shader_versions"]
         self.assertEqual(package_versions, ["v0"])
