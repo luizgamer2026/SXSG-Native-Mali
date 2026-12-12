@@ -706,7 +706,7 @@ void dm_game_fps_patch(int fps) {
     }
     if (!main) return;
     int shadow = !strcmp(main->build_id, "29245e5bfa9bc355b168da16e9346b2a") || !strcmp(main->build_id, "3aeba262cc1d26d3d54d77d0fd759359");
-    int sonic = !strcmp(main->build_id, "cf18321e388fe490cdf35e548c70716f") || !strcmp(main->build_id, "d91c67509c6aed8d949e33c6b1aee307");
+    int sonic = !strcmp(main->build_id, "cf18321e388fe490cdf35e548c70716f"); // 1.10 has a different Build ID; its FPS offsets are not verified against this patch set.
     if (!shadow && !sonic) {
         LOG("[fps] no verified Sonic X Shadow patch for main build %s; module left unchanged", main->build_id[0] ? main->build_id : "unknown"); return;
     }
