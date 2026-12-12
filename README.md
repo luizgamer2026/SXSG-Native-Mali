@@ -67,6 +67,10 @@ The game's Nintendo Switch arm64 binaries run natively on Android via a custom H
 
 ---
 
+## Update 1.10 status
+
+The game profile recognizes the reported 1.10 module build IDs so the runtime can identify those binaries. This is **build identification only**, not a verified 1.10 port: the checked-in profile still maps the packaged program and shader bundle to v0 (1.00), and the 1.10 gameplay patches and shader assets have not been validated. Do not treat 1.10 as playable or build a 1.10 APK from the v0 assets. The verified target below remains v0 (1.00).
+
 ## Verified Target Builds
 
 | Component | Version | Main / SDK Build ID |
