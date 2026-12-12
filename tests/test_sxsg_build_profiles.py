@@ -36,6 +36,16 @@ class SxsgBuildProfileTests(unittest.TestCase):
                     rf'if \(!strcmp\(build_id, "{build_id}"\)\) return {profile};',
                 )
 
+
+    def test_110_is_registered_in_the_game_version_profile(self):
+        game_tsv = (ROOT / "nxnative/dm/games/01005EA01C0FC000/game.tsv").read_text(encoding="utf-8")
+        self.assertIn(
+            "build\\tv1\\t1.10\\tmain=c8cdbfd621a6b29b9ddfa452d2ca705e",
+            game_tsv,
+        )
+        self.assertIn("subsdk0=2f9e7f4ec017bb00e214af7c2fd70f4b", game_tsv)
+        self.assertIn("sdk=311deab1f062b504f3d646a49ddcd4e8", game_tsv)
+
     def test_unknown_builds_are_rejected_by_classifier(self):
         self.assertRegex(
             LOADER,
