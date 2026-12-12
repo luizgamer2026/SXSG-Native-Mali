@@ -697,6 +697,23 @@ static int sonic_tramps_install(module_t *main) {
     return 1;
 }
 
+typedef enum {
+    SXSG_BUILD_UNKNOWN = 0,
+    SXSG_BUILD_SONIC_100,
+    SXSG_BUILD_SONIC_110,
+    SXSG_BUILD_SHADOW_100,
+    SXSG_BUILD_SHADOW_110
+} sxsg_build_profile;
+
+static sxsg_build_profile sxsg_identify_build(const char *build_id) {
+    if (!build_id) return SXSG_BUILD_UNKNOWN;
+    if (!strcmp(build_id, "cf18321e388fe490cdf35e548c70716f")) return SXSG_BUILD_SONIC_100;
+    if (!strcmp(build_id, "d91c67509c6aed8d949e33c6b1aee307")) return SXSG_BUILD_SONIC_110;
+    if (!strcmp(build_id, "29245e5bfa9bc355b168da16e9346b2a")) return SXSG_BUILD_SHADOW_100;
+    if (!strcmp(build_id, "c8cdbfd621a6b29b9ddfa452d2ca705e")) return SXSG_BUILD_SHADOW_110;
+    return SXSG_BUILD_UNKNOWN;
+}
+
 void dm_game_fps_patch(int fps) {
     if (fps != 0 && fps != 30 && fps != 60 && fps != 120) return;
     int requested = fps; if (fps == 0) fps = 30;   // Graphics 0 restores the game's verified stock 30-fps code path
@@ -705,8 +722,9 @@ void dm_game_fps_patch(int fps) {
         if (!strcmp(g_mod[i].name, "main")) main = &g_mod[i];
     }
     if (!main) return;
-    int shadow = !strcmp(main->build_id, "29245e5bfa9bc355b168da16e9346b2a") || !strcmp(main->build_id, "3aeba262cc1d26d3d54d77d0fd759359");
-    int sonic = !strcmp(main->build_id, "cf18321e388fe490cdf35e548c70716f"); // 1.10 has a different Build ID; its FPS offsets are not verified against this patch set.
+     sxsg_build_profile profile = sxsg_identify_build(main->build_id);
+    int shadow = profile == SXSG_BUILD_SHADOW_100;
+    int sonic = profile == SXSG_BUILD_SONIC_100;
     if (!shadow && !sonic) {
         LOG("[fps] no verified Sonic X Shadow patch for main build %s; module left unchanged", main->build_id[0] ? main->build_id : "unknown"); return;
     }
@@ -973,8 +991,9 @@ void dm_game_render_patch(int width, int height) {
     module_t *main = NULL;
     for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main")) { main = &g_mod[i]; break; }
     if (!main) return;
-    int shadow = !strcmp(main->build_id, "29245e5bfa9bc355b168da16e9346b2a");
-    int sonic = !strcmp(main->build_id, "cf18321e388fe490cdf35e548c70716f");
+     sxsg_build_profile profile = sxsg_identify_build(main->build_id);
+    int shadow = profile == SXSG_BUILD_SHADOW_100;
+    int sonic = profile == SXSG_BUILD_SONIC_100;
     if (!shadow && !sonic) {
         LOG("[render] no verified Sonic X Shadow render patch for build %s; module left unchanged", main->build_id[0] ? main->build_id : "unknown"); return;
     }
@@ -1244,7 +1263,7 @@ void dm_game_pad_layout_patch(int xbox) {
     module_t *main = NULL;
     for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main")) { main = &g_mod[i]; break; }
     if (!main) return;
-    if (!strcmp(main->build_id, "29245e5bfa9bc355b168da16e9346b2a")) {
+    if (sxsg_identify_build(main->build_id) == SXSG_BUILD_SHADOW_100) {
         game_code_word w = {main, 0x60d710u, xbox ? 0x12197908u : 0x321a0108u, {0x321a0108u, 0x12197908u}};
         if (!game_code_apply_words(&w, 1, xbox ? 1 : 0)) return;
         if (main->size > 0x2a224f8u) {
@@ -1255,7 +1274,7 @@ void dm_game_pad_layout_patch(int xbox) {
             }
         }
         LOG("[input] applied Shadow UI confirm/cancel layout: %s", xbox ? "Xbox (Bottom=Confirm, Right=Cancel)" : "Nintendo (Right=Confirm, Bottom=Cancel)");
-    } else if (!strcmp(main->build_id, "cf18321e388fe490cdf35e548c70716f")) {
+    } else if (sxsg_identify_build(main->build_id) == SXSG_BUILD_SONIC_100) {
         static const struct { uint32_t off, orig; } sonic_icon_sites[] = {
             {0x0eb636cu, 0x39407d08u}, {0x0eda778u, 0x39407d08u}, {0x0f07cd0u, 0x39407d08u}, {0x0f141ccu, 0x39407d08u},
             {0x0f33ba8u, 0x39407d08u}, {0x0f72778u, 0x39407d08u}, {0x0f72890u, 0x39407d08u}, {0x0f729a4u, 0x39407d08u},
