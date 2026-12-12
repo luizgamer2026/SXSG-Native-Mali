@@ -118,7 +118,8 @@ def main() -> int:
     ap.add_argument("--sxmp", type=Path, required=True)
     ap.add_argument("--shadow-shaders", type=Path, required=True)
     ap.add_argument("--sonic-shaders", type=Path, required=True)
-    ap.add_argument("--driver", type=Path, default=ROOT / ".work/final-artifacts/libvulkan_freedreno.so")
+    ap.add_argument("--driver", type=Path, default=ROOT / ".work/final-artifacts/libvulkan_freedreno.so", help="Optional bundled Vulkan driver (normally Turnip for Adreno)")
+    ap.add_argument("--system-vulkan", action="store_true", help="Use the Android device Vulkan driver; do not bundle Turnip (recommended for Mali)")
     ap.add_argument("--adrenotools-dir", type=Path, default=ANDROID_DIR / "out/01005EA01C0FC000-release")
     ap.add_argument("--icons-dir", type=Path, default=ROOT / ".work/sxsg-input/01005EA01C0FC000_build/android")
     ap.add_argument("--key", type=Path, default=Path("/data/data/com.termux/files/home/.config/nx2android/signing-key.json"))
@@ -130,11 +131,16 @@ def main() -> int:
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
 
-    for p in (args.libdmhost, args.sxmp, args.shadow_shaders, args.sonic_shaders, args.driver, args.key):
+    for p in (args.libdmhost, args.sxmp, args.shadow_shaders, args.sonic_shaders, args.key):
         if not p.is_file():
             raise SystemExit(f"Missing required input: {p}")
 
-    extra_sos = [args.driver] + [args.adrenotools_dir / n for n in ADRENOTOOLS_LIBS]
+    if not args.system_vulkan and not args.driver.is_file():
+        raise SystemExit(f"Missing required input: {args.driver} (or pass --system-vulkan for the device driver)")
+
+    # Keep AdrenoTools hooks available for optional custom-driver import at runtime,
+    # but never bundle Turnip into a system-Vulkan/Mali build.
+    extra_sos = ([] if args.system_vulkan else [args.driver]) + [args.adrenotools_dir / n for n in ADRENOTOOLS_LIBS]
     for p in extra_sos:
         if not p.is_file():
             raise SystemExit(f"Missing extra .so: {p}")
