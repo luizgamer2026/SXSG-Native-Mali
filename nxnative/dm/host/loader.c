@@ -1048,8 +1048,9 @@ void dm_game_quality_patch(int preset) {
     module_t *main = NULL;
     for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main")) { main = &g_mod[i]; break; }
     if (!main) return;
-    int shadow = !strcmp(main->build_id, "29245e5bfa9bc355b168da16e9346b2a");
-    int sonic = !strcmp(main->build_id, "cf18321e388fe490cdf35e548c70716f");
+    sxsg_build_profile profile = sxsg_identify_build(main->build_id);
+    int shadow = profile == SXSG_BUILD_SHADOW_100;
+    int sonic = profile == SXSG_BUILD_SONIC_100;
     if (!shadow && !sonic) {
         LOG("[quality] no verified graphics preset patch for build %s; module left unchanged",
             main->build_id[0] ? main->build_id : "unknown");
