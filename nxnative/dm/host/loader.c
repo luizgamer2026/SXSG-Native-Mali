@@ -644,6 +644,23 @@ static int game_code_apply_words(game_code_word *w, unsigned n, int fps) {
     return ok;
 }
 
+typedef enum {
+    SXSG_BUILD_UNKNOWN = 0,
+    SXSG_BUILD_SONIC_100,
+    SXSG_BUILD_SONIC_110,
+    SXSG_BUILD_SHADOW_100,
+    SXSG_BUILD_SHADOW_110
+} sxsg_build_profile;
+
+static sxsg_build_profile sxsg_identify_build(const char *build_id) {
+    if (!build_id) return SXSG_BUILD_UNKNOWN;
+    if (!strcmp(build_id, "cf18321e388fe490cdf35e548c70716f")) return SXSG_BUILD_SONIC_100;
+    if (!strcmp(build_id, "d91c67509c6aed8d949e33c6b1aee307")) return SXSG_BUILD_SONIC_110;
+    if (!strcmp(build_id, "29245e5bfa9bc355b168da16e9346b2a")) return SXSG_BUILD_SHADOW_100;
+    if (!strcmp(build_id, "c8cdbfd621a6b29b9ddfa452d2ca705e")) return SXSG_BUILD_SHADOW_110;
+    return SXSG_BUILD_UNKNOWN;
+}
+
 // Live target frame period for Sonic v0's main loop wait (initialized to stock 30 fps 0.031746f).
 static _Atomic uint32_t g_sonic_target_dt_bits = 0x3d020821u;
 
@@ -695,23 +712,6 @@ static int sonic_tramps_install(module_t *main) {
     }
     installed_base = main->base;
     return 1;
-}
-
-typedef enum {
-    SXSG_BUILD_UNKNOWN = 0,
-    SXSG_BUILD_SONIC_100,
-    SXSG_BUILD_SONIC_110,
-    SXSG_BUILD_SHADOW_100,
-    SXSG_BUILD_SHADOW_110
-} sxsg_build_profile;
-
-static sxsg_build_profile sxsg_identify_build(const char *build_id) {
-    if (!build_id) return SXSG_BUILD_UNKNOWN;
-    if (!strcmp(build_id, "cf18321e388fe490cdf35e548c70716f")) return SXSG_BUILD_SONIC_100;
-    if (!strcmp(build_id, "d91c67509c6aed8d949e33c6b1aee307")) return SXSG_BUILD_SONIC_110;
-    if (!strcmp(build_id, "29245e5bfa9bc355b168da16e9346b2a")) return SXSG_BUILD_SHADOW_100;
-    if (!strcmp(build_id, "c8cdbfd621a6b29b9ddfa452d2ca705e")) return SXSG_BUILD_SHADOW_110;
-    return SXSG_BUILD_UNKNOWN;
 }
 
 void dm_game_fps_patch(int fps) {
