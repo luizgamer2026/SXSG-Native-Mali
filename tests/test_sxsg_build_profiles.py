@@ -46,6 +46,17 @@ class SxsgBuildProfileTests(unittest.TestCase):
         self.assertIn("subsdk0=2f9e7f4ec017bb00e214af7c2fd70f4b", game_tsv)
         self.assertIn("sdk=311deab1f062b504f3d646a49ddcd4e8", game_tsv)
 
+
+    def test_110_is_not_mistaken_for_a_complete_packaged_profile(self):
+        game_tsv = (ROOT / "nxnative/dm/games/01005EA01C0FC000/game.tsv").read_text(encoding="utf-8")
+        rows = [line.split("\\t") for line in game_tsv.splitlines() if line and not line.startswith("#")]
+        package_versions = [row[1] for row in rows if row[0] == "package"]
+        shader_versions = [row[1] for row in rows if row[0] == "shader_versions"]
+        self.assertEqual(package_versions, ["v0"])
+        self.assertEqual(shader_versions, ["v0"])
+        self.assertNotIn("v1", package_versions)
+        self.assertNotIn("v1", shader_versions)
+
     def test_unknown_builds_are_rejected_by_classifier(self):
         self.assertRegex(
             LOADER,
