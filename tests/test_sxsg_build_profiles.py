@@ -6,6 +6,21 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 LOADER = (ROOT / "nxnative/dm/host/loader.c").read_text(encoding="utf-8")
 
 
+def function_body(source: str, signature: str) -> str:
+    """Return one C function body, using brace depth rather than a fragile line range."""
+    start = source.index(signature)
+    opening = source.index("{", start)
+    depth = 0
+    for pos in range(opening, len(source)):
+        if source[pos] == "{":
+            depth += 1
+        elif source[pos] == "}":
+            depth -= 1
+            if depth == 0:
+                return source[opening + 1:pos]
+    raise AssertionError(f"unterminated function: {signature}")
+
+
 class SxsgBuildProfileTests(unittest.TestCase):
     def test_all_four_build_ids_have_distinct_profiles(self):
         expected = {
@@ -21,25 +36,32 @@ class SxsgBuildProfileTests(unittest.TestCase):
                     rf'if \(!strcmp\(build_id, "{build_id}"\)\) return {profile};',
                 )
 
-    def test_unverified_110_builds_are_not_enabled_for_legacy_patches(self):
-        self.assertIn("profile == SXSG_BUILD_SHADOW_100", LOADER)
-        self.assertIn("profile == SXSG_BUILD_SONIC_100", LOADER)
-        self.assertNotIn("3aeba262cc1d26d3d54d77d0fd759359", LOADER)
-
-    def test_quality_patch_uses_central_profile_and_only_100_is_enabled(self):
-        start = LOADER.index("void dm_game_quality_patch")
-        end = LOADER.index("\nvoid ", start + 1)
-        quality = LOADER[start:end]
-        self.assertIn("sxsg_identify_build(main->build_id)", quality)
-        self.assertIn("profile == SXSG_BUILD_SHADOW_100", quality)
-        self.assertIn("profile == SXSG_BUILD_SONIC_100", quality)
-        self.assertNotIn("!strcmp(main->build_id", quality)
-
     def test_unknown_builds_are_rejected_by_classifier(self):
         self.assertRegex(
             LOADER,
             r"(?s)static sxsg_build_profile sxsg_identify_build\(const char \*build_id\).*?return SXSG_BUILD_UNKNOWN;",
         )
+
+    def test_all_gameplay_patches_fail_closed_for_unverified_110_builds(self):
+        patch_signatures = (
+            "void dm_game_fps_patch(int fps)",
+            "void dm_game_render_patch(int width, int height)",
+            "void dm_game_quality_patch(int preset)",
+            "void dm_game_pad_layout_patch(int xbox)",
+        )
+        for signature in patch_signatures:
+            body = function_body(LOADER, signature)
+            with self.subTest(function=signature):
+                self.assertIn("sxsg_identify_build(main->build_id)", body)
+                self.assertIn("SXSG_BUILD_SHADOW_100", body)
+                self.assertIn("SXSG_BUILD_SONIC_100", body)
+                self.assertNotIn("SXSG_BUILD_SHADOW_110", body)
+                self.assertNotIn("SXSG_BUILD_SONIC_110", body)
+
+    def test_quality_patch_uses_central_profile(self):
+        quality = function_body(LOADER, "void dm_game_quality_patch(int preset)")
+        self.assertIn("sxsg_identify_build(main->build_id)", quality)
+        self.assertNotIn("!strcmp(main->build_id", quality)
 
 
 if __name__ == "__main__":
