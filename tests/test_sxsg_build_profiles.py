@@ -26,6 +26,15 @@ class SxsgBuildProfileTests(unittest.TestCase):
         self.assertIn("profile == SXSG_BUILD_SONIC_100", LOADER)
         self.assertNotIn("3aeba262cc1d26d3d54d77d0fd759359", LOADER)
 
+    def test_quality_patch_uses_central_profile_and_only_100_is_enabled(self):
+        start = LOADER.index("void dm_game_quality_patch")
+        end = LOADER.index("\nvoid ", start + 1)
+        quality = LOADER[start:end]
+        self.assertIn("sxsg_identify_build(main->build_id)", quality)
+        self.assertIn("profile == SXSG_BUILD_SHADOW_100", quality)
+        self.assertIn("profile == SXSG_BUILD_SONIC_100", quality)
+        self.assertNotIn("!strcmp(main->build_id", quality)
+
     def test_unknown_builds_are_rejected_by_classifier(self):
         self.assertRegex(
             LOADER,
