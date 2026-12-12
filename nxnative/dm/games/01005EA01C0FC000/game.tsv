@@ -17,5 +17,6 @@ mem_alias	0x500000000
 mem_stack	0x10000000
 app_pool	0xcd500000
 build	v0	1.00	main=29245e5bfa9bc355b168da16e9346b2a	subsdk0=2f9e7f4ec017bb00e214af7c2fd70f4b	sdk=311deab1f062b504f3d646a49ddcd4e8
+build	v1	1.10	main=c8cdbfd621a6b29b9ddfa452d2ca705e	subsdk0=2f9e7f4ec017bb00e214af7c2fd70f4b	sdk=311deab1f062b504f3d646a49ddcd4e8
 package	v0
 shader_versions	v0
