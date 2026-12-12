@@ -29,7 +29,7 @@ class SxsgBuildProfileTests(unittest.TestCase):
     def test_unknown_builds_are_rejected_by_classifier(self):
         self.assertRegex(
             LOADER,
-            r"static sxsg_build_profile sxsg_identify_build\(const char \*build_id\).*?return SXSG_BUILD_UNKNOWN;",
+            r"(?s)static sxsg_build_profile sxsg_identify_build\(const char \*build_id\).*?return SXSG_BUILD_UNKNOWN;",
         )
 
 
