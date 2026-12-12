@@ -6,7 +6,7 @@ ipa	SonicXShadowGenerations.ipa
 app_category	public.app-category.action-games
 pad_layout	full
 modules	main subsdk0 sdk
-shader_groups	/shader/=shader
+shader_groups	/raw/=raw
 shader_note	Sonic X Shadow Generations shaders
 tex_cpu_uncached	on
 small_vpool_sparse	on
