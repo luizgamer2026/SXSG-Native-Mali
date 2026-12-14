@@ -1,0 +1,75 @@
+name: Build APK
+
+# Builds SXSG-Native.apk in the cloud, for an install over the app you already have:
+#   - libdmhost.so is compiled from THIS source with the NDK;
+#   - sxsg_mods.bin, the two shader packs and (unless system_vulkan) the Turnip driver come from the author's official release APK;
+#   - the APK is signed with the key in the repository secret SXSG_SIGNING_KEY_JSON (the file ~/.config/nx2android/signing-key.json).
+# Without that secret the run stops: a fresh key on every run would make every APK conflict with the one before it.
+#   gh secret set SXSG_SIGNING_KEY_JSON --repo OWNER/REPO < ~/.config/nx2android/signing-key.json
+on:
+  workflow_dispatch:
+    inputs:
+      base_tag:
+        description: 'Release of SFEZSergey/SXSG-Native whose APK supplies mods, shaders and driver'
+        default: 'v1.1'
+      version_code:
+        description: 'versionCode: higher than the installed app (adb shell dumpsys package org.nx2a.t01005ea01c0fc000 | grep versionCode)'
+        default: '200'
+      version_name:
+        description: 'versionName'
+        default: '1.1'
+      system_vulkan:
+        description: 'Use the phone Vulkan driver, no bundled Turnip (recommended for Mali)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: python -m pip install -r requirements.txt
+      - name: Signing key
+        env:
+          KEY_JSON: ${{ secrets.SXSG_SIGNING_KEY_JSON }}
+        run: |
+          if [ -z "$KEY_JSON" ]; then
+            echo "::error::secret SXSG_SIGNING_KEY_JSON is not set. Run: gh secret set SXSG_SIGNING_KEY_JSON --repo OWNER/REPO < ~/.config/nx2android/signing-key.json"
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$KEY_JSON" > "$RUNNER_TEMP/signing-key.json"
+          python -c "import json,sys; d=json.load(open(sys.argv[1])); assert {'n','e','d','cert'} <= set(d)" "$RUNNER_TEMP/signing-key.json"
+      - name: Official release APK (mods, shaders, driver)
+        run: |
+          curl -fL --retry 3 -o "$RUNNER_TEMP/official.apk" "https://github.com/SFEZSergey/SXSG-Native/releases/download/${{ inputs.base_tag }}/SXSG-Native.apk"
+          ./devtools/extract_inputs_from_apk.sh "$RUNNER_TEMP/official.apk"
+      - name: Host library (release, with libadrenotools)
+        run: python nxnative/dm/android/build.py --game 01005EA01C0FC000 --ndk "$ANDROID_NDK_LATEST_HOME" --release --adrenotools --out "$RUNNER_TEMP/host" --jobs 4
+      - name: Pack and sign
+        env:
+          SYSTEM_VULKAN: ${{ inputs.system_vulkan }}
+        run: |
+          EXTRA=()
+          if [ "$SYSTEM_VULKAN" = "true" ]; then EXTRA+=(--system-vulkan); fi
+          python nxnative/dm/android/tools/pack_sxsg_apk.py \
+            --libdmhost "$RUNNER_TEMP/host/libdmhost.so" --adrenotools-dir "$RUNNER_TEMP/host" \
+            --sxmp .work/sxsg-opt24/sxsg_mods.bin \
+            --shadow-shaders .work/sxsg-input/01005EA01C0FC000_build/android/shaders.dmsv \
+            --sonic-shaders .work/sxsg-sonic-input/01005EA01C0FC001_build/android/shaders.dmsv \
+            --driver .work/final-artifacts/libvulkan_freedreno.so \
+            --key "$RUNNER_TEMP/signing-key.json" --sdk-root "$ANDROID_HOME" --ndk "$ANDROID_NDK_LATEST_HOME" \
+            --version-code "${{ inputs.version_code }}" --version-name "${{ inputs.version_name }}" \
+            "${EXTRA[@]}" --out SXSG-Native.apk
+          sha256sum SXSG-Native.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SXSG-Native-apk
+          path: SXSG-Native.apk
+          if-no-files-found: error
